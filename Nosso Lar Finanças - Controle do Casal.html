@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nosso Lar • Finanças do Casal</title>
+
+  <!-- Metatags PWA para instalar como App no Android e iOS -->
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nosso Lar" />
+  <meta name="description" content="Controle financeiro compartilhado de João & Letícia" />
+
+  <!-- Manifest PWA embutido dinamicamente via Data URI -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js para gráficos interativos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    /* Custom scrollbar suave */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .safe-pb {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .safe-bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+
+  <!-- ==================== TELA DE ACESSO / COFRE DO CASAL ==================== -->
+  <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-emerald-900 via-slate-900 to-slate-950 p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 animate-slide-up my-auto">
+      <!-- Logo & Foto do Casal na Entrada -->
+      <div class="text-center mb-6">
+        <div onclick="openCouplePhotoModal()" title="Toque para personalizar a foto do casal"
+          class="relative w-24 h-24 mx-auto mb-3 rounded-3xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-1 shadow-xl shadow-emerald-600/30 cursor-pointer group overflow-hidden">
+          <div id="auth-couple-photo-box" class="w-full h-full rounded-[20px] overflow-hidden bg-slate-900 flex items-center justify-center">
+            <!-- Preenchido via JS com foto ou arte vetorial romântica -->
+          </div>
+          <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+            <i class="fa-solid fa-camera mr-1"></i> Foto
+          </div>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">Nosso Lar</h1>
+        <p id="auth-couple-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Finanças compartilhadas • João &amp; Letícia</p>
+      </div>
+
+      <!-- Status de conexão -->
+      <div id="auth-status-banner" class="mb-5 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-3 text-xs text-emerald-800 dark:text-emerald-300">
+        <i class="fa-solid fa-shield-halved text-emerald-600 text-base"></i>
+        <span>Espaço privado e sincronizado na nuvem exclusivo para vocês dois.</span>
+      </div>
+
+      <!-- Seleção de Perfil -->
+      <div class="mb-5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Quem está acessando agora?</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="selectProfile('João')" id="btn-profile-joao"
+            class="profile-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 transition-all">
+            <div id="auth-avatar-joao" class="w-12 h-12 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-lg mb-1.5 shadow overflow-hidden">J</div>
+            <span class="font-bold text-sm">João</span>
+          </button>
+          <button type="button" onclick="selectProfile('Letícia')" id="btn-profile-leticia"
+            class="profile-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 hover:border-emerald-400 transition-all">
+            <div id="auth-avatar-leticia" class="w-12 h-12 rounded-full bg-rose-500 text-white font-bold flex items-center justify-center text-lg mb-1.5 shadow overflow-hidden">L</div>
+            <span class="font-bold text-sm">Letícia</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Código da Casa (PIN de acesso compartilhado) -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="house-pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Código Secreto da Casa</label>
+          <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Padrão inicial: 2026</span>
+        </div>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+            <i class="fa-solid fa-key"></i>
+          </span>
+          <input type="password" id="house-pin-input" value="2026" maxlength="12" placeholder="Digite o código do casal"
+            class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold tracking-widest focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5">Vocês podem alterar esse código e restringir e-mails nas configurações internas.</p>
+      </div>
+
+      <!-- Botão Entrar -->
+      <button type="button" onclick="enterHouseApp()" id="btn-enter-app"
+        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+        <span>Entrar no Nosso Controle</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+
+      <!-- Dica de Instalação PWA -->
+      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+        <button type="button" onclick="openInstallModal()" class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Como baixar este site como App no celular</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APLICATIVO PRINCIPAL ==================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-30">
+      <div class="p-6 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white text-lg shadow-md">
+          <i class="fa-solid fa-house-heart"></i>
+        </div>
+        <div>
+          <h2 class="font-extrabold text-lg leading-tight text-slate-900 dark:text-white">Nosso Lar</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">João &amp; Letícia</p>
+        </div>
+      </div>
+
+      <!-- Perfil ativo -->
+      <div class="px-4 pt-4">
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">J</div>
+            <div>
+              <p class="text-xs text-slate-400">Logado como</p>
+              <p id="sidebar-username" class="text-sm font-bold text-slate-800 dark:text-white">João</p>
+            </div>
+          </div>
+          <button onclick="switchUserQuick()" title="Trocar entre João e Letícia" class="p-2 rounded-xl text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-slate-700 transition">
+            <i class="fa-solid fa-repeat"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Links de Navegação Desktop -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Painel &amp; Economia</span>
+        </button>
+        <button onclick="switchTab('fixed')" data-tab="fixed" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition">
+          <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+          <span>Contas da Casa (Fixos)</span>
+        </button>
+        <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition">
+          <i class="fa-solid fa-bag-shopping w-5 text-center"></i>
+          <span>Gastos do Dia a Dia</span>
+        </button>
+        <button onclick="switchTab('income')" data-tab="income" class="nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition">
+          <i class="fa-solid fa-piggy-bank w-5 text-center"></i>
+          <span>Ganhos &amp; Caixinhas</span>
+        </button>
+      </nav>
+
+      <!-- Ações inferores Sidebar -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <button onclick="openNewEntryModal()" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-plus"></i>
+          <span>Novo Lançamento</span>
+        </button>
+        <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <button onclick="openInstallModal()" title="Instalar App" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium flex flex-col items-center gap-1">
+            <i class="fa-solid fa-download"></i>
+            <span>App</span>
+          </button>
+          <button onclick="openCouplePhotoModal()" title="Fotos do Casal" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium flex flex-col items-center gap-1">
+            <i class="fa-solid fa-camera-retro text-rose-500"></i>
+            <span>Fotos</span>
+          </button>
+          <button onclick="openSettingsModal()" title="Configurações & Segurança" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium flex flex-col items-center gap-1">
+            <i class="fa-solid fa-gear"></i>
+            <span>Ajustes</span>
+          </button>
+        </div>
+        <button onclick="toggleDarkMode()" title="Tema Claro/Escuro" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-moon dark:hidden"></i>
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          <span>Alternar Tema Claro / Escuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 lg:pl-72 flex flex-col min-h-screen">
+
+      <!-- TOP HEADER MOBILE & DESKTOP -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 glass-card border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 sm:px-6">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <!-- Marca Mobile + Perfil -->
+          <div class="flex items-center gap-2.5">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white text-sm shadow">
+              <i class="fa-solid fa-house-heart"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 id="header-page-title" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white">Painel da Casa</h1>
+                <span id="sync-indicator" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sincronizado
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 lg:hidden">
+                Olá, <strong id="mobile-username" class="text-slate-700 dark:text-slate-200">João</strong> •
+                <button onclick="switchUserQuick()" class="text-emerald-600 dark:text-emerald-400 font-semibold underline">Trocar</button>
+              </p>
+            </div>
+          </div>
+
+          <!-- Seletor de Mês/Ano + Ações Rápidas Mobile -->
+          <div class="flex items-center gap-2">
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/70 dark:border-slate-700">
+              <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition" aria-label="Mês anterior">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <span id="current-month-label" class="px-2.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-white min-w-[115px] text-center capitalize">
+                Dezembro 2026
+              </span>
+              <button onclick="changeMonth(1)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition" aria-label="Próximo mês">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+
+            <!-- Botões Mobile Header -->
+            <button onclick="openCouplePhotoModal()" class="lg:hidden w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center border border-rose-200/60 dark:border-rose-800/50" title="Personalizar Foto do Casal">
+              <i class="fa-solid fa-camera-retro text-sm"></i>
+            </button>
+            <button onclick="openInstallModal()" class="lg:hidden w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/50" title="Baixar App">
+              <i class="fa-solid fa-download text-sm"></i>
+            </button>
+            <button onclick="openSettingsModal()" class="lg:hidden w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center" title="Configurações">
+              <i class="fa-solid fa-gear text-sm"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO DAS ABAS -->
+      <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:px-6 safe-pb">
+
+        <!-- ==================== ABA 1: PAINEL (DASHBOARD) ==================== -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+
+          <!-- CARD DE DESTAQUE DO CASAL (FOTO PERSONALIZÁVEL + FRASES + AVATARES) -->
+          <div class="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-lg bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 text-white">
+            <!-- Imagem de fundo suave quando houver foto -->
+            <div id="hero-couple-bg" class="absolute inset-0 bg-cover bg-center opacity-30 transition-all duration-500"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent"></div>
+
+            <div class="relative z-10 p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left w-full sm:w-auto">
+                <!-- Retrato do Casal clicável para trocar foto -->
+                <div onclick="openCouplePhotoModal()" class="relative group cursor-pointer shrink-0">
+                  <div id="hero-couple-portrait" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-2 border-white/40 shadow-2xl bg-slate-800/80 flex items-center justify-center">
+                    <!-- Preenchido via JS -->
+                  </div>
+                  <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs shadow-lg border-2 border-slate-900 group-hover:scale-110 transition">
+                    <i class="fa-solid fa-camera"></i>
+                  </span>
+                </div>
+
+                <!-- Título, Frase e Avatares Individuais -->
+                <div class="space-y-1.5">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-semibold text-emerald-200 border border-white/15">
+                    <i class="fa-solid fa-heart text-rose-400"></i>
+                    <span id="hero-couple-tag">Nossos Sonhos &amp; Conquistas</span>
+                  </div>
+                  <h2 id="hero-couple-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">João &amp; Letícia</h2>
+                  <p id="hero-couple-caption" class="text-xs sm:text-sm text-slate-200/90 max-w-md">
+                    Construindo nosso futuro juntos, um passo de cada vez.
+                  </p>
+
+                  <!-- Mini avatares sincronizados -->
+                  <div class="pt-1 flex items-center justify-center sm:justify-start gap-2">
+                    <div class="flex -space-x-2">
+                      <div id="hero-mini-joao" class="w-7 h-7 rounded-full border-2 border-slate-900 bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center overflow-hidden">J</div>
+                      <div id="hero-mini-leticia" class="w-7 h-7 rounded-full border-2 border-slate-900 bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center overflow-hidden">L</div>
+                    </div>
+                    <button onclick="openCouplePhotoModal()" id="hero-photo-cta" class="text-[11px] font-bold text-emerald-300 hover:text-white underline underline-offset-2 transition">
+                      Toque para colocar uma foto nossa 📸
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botão Ação Rápida Desktop/Mobile -->
+              <button onclick="openCouplePhotoModal()" class="shrink-0 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-bold flex items-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-wand-magic-sparkles text-emerald-300"></i>
+                <span>Personalizar Foto do Casal</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cards de Resumo Financeiro do Mês -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Ganhos -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Ganhos do Mês</span>
+                <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+              </div>
+              <p id="kpi-income" class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+              <p class="text-[11px] text-slate-400 mt-1">João + Letícia</p>
+            </div>
+
+            <!-- Contas da Casa (Fixos) -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Contas da Casa</span>
+                <div class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-house-lock"></i>
+                </div>
+              </div>
+              <p id="kpi-fixed" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">R$ 0,00</p>
+              <p id="kpi-fixed-status" class="text-[11px] text-slate-400 mt-1">0 de 0 pagas</p>
+            </div>
+
+            <!-- Dia a Dia -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Dia a Dia</span>
+                <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+              </div>
+              <p id="kpi-daily" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">R$ 0,00</p>
+              <p id="kpi-daily-split" class="text-[11px] text-slate-400 mt-1">Débito &amp; Crédito</p>
+            </div>
+
+            <!-- Saldo Restante & Caixinhas -->
+            <div class="bg-gradient-to-br from-emerald-600 to-teal-700 p-4 rounded-3xl text-white shadow-md shadow-emerald-600/20">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-emerald-100">Saldo Livre</span>
+                <div class="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-wallet"></i>
+                </div>
+              </div>
+              <p id="kpi-balance" class="text-lg sm:text-xl font-extrabold">R$ 0,00</p>
+              <p id="kpi-caixinhas" class="text-[11px] text-emerald-100 mt-1">Caixinhas: R$ 0,00</p>
+            </div>
+          </div>
+
+          <!-- DETECTOR INTELIGENTE: FORA DO PADRÃO & ONDE ECONOMIZAR -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                  <h2 class="font-bold text-base text-slate-900 dark:text-white">Raio-X Inteligente do Casal</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">O que saiu do padrão dos meses e oportunidades de economia</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                Análise automática
+              </span>
+            </div>
+
+            <div id="smart-insights-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <!-- GRÁFICOS: DISTRIBUIÇÃO POR CATEGORIA + EVOLUÇÃO MENSAL -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Gráfico de Rosca: Categorias -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white">Gastos por Categoria</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Fixos + Dia a dia do mês selecionado</p>
+                </div>
+              </div>
+              <div class="relative h-64 w-full flex items-center justify-center">
+                <canvas id="categoryChart"></canvas>
+              </div>
+              <div id="category-legend-list" class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                <!-- Legenda detalhada via JS -->
+              </div>
+            </div>
+
+            <!-- Gráfico de Barras: Evolução dos Meses -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white">Comparativo dos Meses</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Ganhos vs. Contas Fixas vs. Dia a Dia</p>
+                </div>
+              </div>
+              <div class="relative h-64 w-full flex items-center justify-center">
+                <canvas id="monthlyTrendChart"></canvas>
+              </div>
+              <div class="mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between">
+                <span>Comprometimento da renda este mês:</span>
+                <strong id="income-commitment-badge" class="text-emerald-600 dark:text-emerald-400 font-extrabold">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Divisão de Lançamentos João vs Letícia -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-3">Resumo por Pessoa no Mês</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="person-breakdown-container">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== ABA 2: CONTAS DA CASA (FIXOS & PARCELAS) ==================== -->
+        <section id="tab-fixed" class="tab-section hidden space-y-5">
+          <!-- Banner Topo Contas Fixas -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Contas da Casa &amp; Parcelamentos</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Baseado na planilha <em>Contas da Casa</em> • Aluguel, saúde, carro, assinaturas e parcelas</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="copyFixedFromPreviousMonth()" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-regular fa-copy"></i>
+                <span>Repetir do mês anterior</span>
+              </button>
+              <button onclick="openNewEntryModal('fixed')" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Nova Conta Fixa</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Barra de Progresso de Pagamento do Mês -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-bold mb-2">
+              <span class="text-slate-600 dark:text-slate-300">Progresso de Pagamento</span>
+              <span id="fixed-progress-text" class="text-emerald-600 dark:text-emerald-400">R$ 0,00 pagos de R$ 0,00</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="fixed-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Lista de Contas Fixas -->
+          <div id="fixed-list-container" class="space-y-2.5">
+            <!-- Cards via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== ABA 3: DIA A DIA (VARIÁVEIS DÉBITO & CRÉDITO) ==================== -->
+        <section id="tab-daily" class="tab-section hidden space-y-5">
+          <!-- Cabeçalho e Filtros -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Gastos do Dia a Dia</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Mercado, lanches, gasolina, Shopee/Shein, Maya &amp; Dálmata e lazer</p>
+              </div>
+              <button onclick="openNewEntryModal('daily')" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Registrar Gasto</span>
+              </button>
+            </div>
+
+            <!-- Filtros Rápidos (Todos / Débito-Pix / Cartão de Crédito / Por Pessoa) -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button onclick="setDailyFilter('all')" data-filter="all" class="daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">Todos</button>
+              <button onclick="setDailyFilter('Débito / Pix')" data-filter="Débito / Pix" class="daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                <i class="fa-brands fa-pix mr-1"></i>Débito / Pix
+              </button>
+              <button onclick="setDailyFilter('Cartão de Crédito')" data-filter="Cartão de Crédito" class="daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                <i class="fa-regular fa-credit-card mr-1"></i>Cartão de Crédito
+              </button>
+              <button onclick="setDailyFilter('João')" data-filter="João" class="daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">João</button>
+              <button onclick="setDailyFilter('Letícia')" data-filter="Letícia" class="daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Letícia</button>
+            </div>
+          </div>
+
+          <!-- Totais Débito vs Crédito -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-teal-100 dark:bg-teal-950 text-teal-600 flex items-center justify-center text-base shrink-0">
+                <i class="fa-brands fa-pix"></i>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-400">Débito / Pix</p>
+                <p id="daily-debit-total" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">R$ 0,00</p>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 flex items-center justify-center text-base shrink-0">
+                <i class="fa-regular fa-credit-card"></i>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-400">Cartão de Crédito</p>
+                <p id="daily-credit-total" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">R$ 0,00</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de Lançamentos do Dia a Dia -->
+          <div id="daily-list-container" class="space-y-2.5">
+            <!-- Preenchido via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== ABA 4: GANHOS & CAIXINHAS ==================== -->
+        <section id="tab-income" class="tab-section hidden space-y-6">
+
+          <!-- SEÇÃO CAIXINHAS DO CASAL -->
+          <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-emerald-800/40">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-xl">
+                  <i class="fa-solid fa-piggy-bank"></i>
+                </div>
+                <div>
+                  <h2 class="text-lg font-extrabold">Caixinhas do Casal</h2>
+                  <p class="text-xs text-emerald-200/80">Nossos sonhos, reserva e metas juntos</p>
+                </div>
+              </div>
+              <button onclick="openCaixinhaModal()" class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Guardar / Nova Caixinha</span>
+              </button>
+            </div>
+
+            <div id="caixinhas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- Cards das Caixinhas via JS -->
+            </div>
+          </div>
+
+          <!-- SEÇÃO GANHOS & ENTRADAS DO MÊS -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Ganhos &amp; Entradas</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Salários, aulas, bolsas (PIBID/INEP/ENCCEJA) e rendas extras</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="copyIncomesFromPreviousMonth()" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="fa-regular fa-copy"></i>
+                  <span>Repetir mês anterior</span>
+                </button>
+                <button onclick="openNewEntryModal('income')" class="px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Novo Ganho</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="income-list-container" class="space-y-2.5">
+              <!-- Lista de ganhos via JS -->
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- BOTÃO FLUTUANTE "+" MOBILE -->
+    <button onclick="openNewEntryModal()" aria-label="Novo lançamento"
+      class="lg:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white text-xl shadow-xl shadow-emerald-600/35 flex items-center justify-center active:scale-90 transition">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR MOBILE (ESTILO APP NATIVO) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 safe-bottom-nav">
+      <div class="grid grid-cols-4 h-16">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <i class="fa-solid fa-chart-pie text-base"></i>
+          <span>Painel</span>
+        </button>
+        <button onclick="switchTab('fixed')" data-tab="fixed" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+          <span>Casa (Fixos)</span>
+        </button>
+        <button onclick="switchTab('daily')" data-tab="daily" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <i class="fa-solid fa-bag-shopping text-base"></i>
+          <span>Dia a Dia</span>
+        </button>
+        <button onclick="switchTab('income')" data-tab="income" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <i class="fa-solid fa-piggy-bank text-base"></i>
+          <span>Ganhos</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: NOVO / EDITAR LANÇAMENTO ==================== -->
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="entry-modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Novo Lançamento</h3>
+        <button onclick="closeModal('entry-modal')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="entry-form" onsubmit="handleSaveEntry(event)" class="space-y-4">
+        <input type="hidden" id="entry-id" />
+
+        <!-- Seletor de Tipo (Dia a Dia / Conta Fixa / Ganho) -->
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-400 mb-1.5">Tipo de Movimentação</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setEntryType('daily')" data-etype="daily" class="etype-btn py-2.5 px-2 rounded-2xl text-xs font-bold border-2 transition">
+              <i class="fa-solid fa-bag-shopping block mb-1 text-sm"></i>Dia a Dia
+            </button>
+            <button type="button" onclick="setEntryType('fixed')" data-etype="fixed" class="etype-btn py-2.5 px-2 rounded-2xl text-xs font-bold border-2 transition">
+              <i class="fa-solid fa-house-lock block mb-1 text-sm"></i>Conta da Casa
+            </button>
+            <button type="button" onclick="setEntryType('income')" data-etype="income" class="etype-btn py-2.5 px-2 rounded-2xl text-xs font-bold border-2 transition">
+              <i class="fa-solid fa-arrow-trend-up block mb-1 text-sm"></i>Ganho
+            </button>
+          </div>
+          <input type="hidden" id="entry-type" value="daily" />
+        </div>
+
+        <!-- Valor e Descrição -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="entry-amount" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="entry-amount" required placeholder="0,00"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-lg font-extrabold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="entry-date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Data / Vencimento</label>
+            <input type="date" id="entry-date" required
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="entry-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Descrição</label>
+          <input type="text" id="entry-title" required placeholder="Ex: Mercado, Aluguel, Ração Maya, Salário..."
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <!-- Categoria e Quem Lançou -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="entry-category" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Categoria</label>
+            <select id="entry-category" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <!-- Opções dinâmicas por tipo -->
+            </select>
+          </div>
+          <div>
+            <label for="entry-person" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Responsável</label>
+            <select id="entry-person" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 outline-none">
+              <option value="João">João</option>
+              <option value="Letícia">Letícia</option>
+              <option value="Casal">Ambos (Casal)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Campos específicos de Dia a Dia: Forma de Pagamento -->
+        <div id="daily-extra-fields">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Forma de Pagamento</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 cursor-pointer bg-slate-50 dark:bg-slate-800">
+              <input type="radio" name="paymentMethod" value="Débito / Pix" checked class="accent-emerald-600" />
+              <span class="text-xs font-bold">Débito / Pix</span>
+            </label>
+            <label class="flex items-center gap-2 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 cursor-pointer bg-slate-50 dark:bg-slate-800">
+              <input type="radio" name="paymentMethod" value="Cartão de Crédito" class="accent-emerald-600" />
+              <span class="text-xs font-bold">Cartão de Crédito</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Campos específicos de Conta Fixa: Status & Parcelas -->
+        <div id="fixed-extra-fields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="entry-installment" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Parcela / Recorrência</label>
+              <input type="text" id="entry-installment" placeholder="Ex: Fixo Mensal ou 4/12"
+                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-white outline-none" />
+            </div>
+            <div class="flex items-end">
+              <label class="w-full flex items-center justify-center gap-2 p-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/40 cursor-pointer">
+                <input type="checkbox" id="entry-paid" class="w-4 h-4 accent-emerald-600 rounded" />
+                <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300">Já está pago</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+          Salvar Lançamento
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CAIXINHAS DO CASAL ==================== -->
+  <div id="caixinha-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Caixinha do Casal</h3>
+        <button onclick="closeModal('caixinha-modal')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveCaixinha(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Escolha a Caixinha ou Crie Nova</label>
+          <select id="caixinha-select" onchange="toggleNewCaixinhaName()" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none">
+            <!-- Opções via JS -->
+          </select>
+        </div>
+
+        <div id="new-caixinha-fields" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome da Nova Caixinha</label>
+            <input type="text" id="caixinha-new-name" placeholder="Ex: Casamento, Viagem, Casa Própria"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Meta (R$)</label>
+            <input type="number" step="0.01" id="caixinha-new-goal" placeholder="10000"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Operação</label>
+            <select id="caixinha-op" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold outline-none">
+              <option value="deposit">+ Guardar Valor</option>
+              <option value="withdraw">- Resgatar Valor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="caixinha-amount" required placeholder="200,00"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-base font-extrabold outline-none" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition">
+          Confirmar na Caixinha
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSTALAR COMO APP (PWA) ==================== -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Baixar como App</h3>
+        </div>
+        <button onclick="closeModal('install-modal')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 dark:text-slate-300 mb-4 leading-relaxed">
+        Este site funciona como um <strong>aplicativo nativo</strong> (PWA) no celular de vocês dois, com ícone na tela inicial, tela cheia e sincronização instantânea!
+      </p>
+
+      <!-- Botão direto se o navegador suportar beforeinstallprompt -->
+      <div id="native-install-box" class="hidden mb-4">
+        <button onclick="triggerNativeInstall()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
+          <i class="fa-solid fa-download"></i>
+          <span>Instalar App Agora</span>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+          <p class="font-extrabold text-slate-900 dark:text-white mb-1"><i class="fa-brands fa-android text-emerald-600 mr-1.5"></i>No Android (Chrome):</p>
+          <p class="text-slate-600 dark:text-slate-300">Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do navegador e selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700">
+          <p class="font-extrabold text-slate-900 dark:text-white mb-1"><i class="fa-brands fa-apple text-slate-800 dark:text-white mr-1.5"></i>No iPhone / iPad (Safari):</p>
+          <p class="text-slate-600 dark:text-slate-300">Toque no botão <strong>Compartilhar <i class="fa-solid fa-arrow-up-from-bracket"></i></strong> na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+        </div>
+      </div>
+
+      <button onclick="closeModal('install-modal')" class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs">
+        Entendi!
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIGURAÇÕES & BACKUP ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Ajustes &amp; Segurança</h3>
+        <button onclick="closeModal('settings-modal')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <!-- Personalizar Fotos do Casal -->
+        <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 space-y-2.5">
+          <p class="font-extrabold text-rose-900 dark:text-rose-200 text-sm"><i class="fa-solid fa-camera-retro mr-1.5"></i>Fotos &amp; Identidade do Casal</p>
+          <p class="text-rose-800/80 dark:text-rose-200/70">Escolha a foto de capa de vocês dois, os avatares de João e Letícia e a frase especial do painel.</p>
+          <button onclick="closeModal('settings-modal'); openCouplePhotoModal();" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">
+            Editar Fotos do Casal &amp; Avatares
+          </button>
+        </div>
+
+        <!-- Alterar Código Secreto da Casa -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <p class="font-extrabold text-slate-900 dark:text-white text-sm">Código de Acesso do Casal</p>
+          <p class="text-slate-500 dark:text-slate-400">Apenas quem souber este código entra no painel da casa.</p>
+          <div class="flex gap-2">
+            <input type="text" id="settings-pin-input" placeholder="Novo código" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-bold" />
+            <button onclick="updateHousePin()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">Salvar</button>
+          </div>
+        </div>
+
+        <!-- Exportar Relatório CSV -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <p class="font-extrabold text-slate-900 dark:text-white text-sm">Exportar Planilha / Backup</p>
+          <p class="text-slate-500 dark:text-slate-400">Baixe todos os lançamentos do mês selecionado em formato CSV compatível com Excel e Google Planilhas.</p>
+          <button onclick="exportMonthCSV()" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Baixar Planilha do Mês (.CSV)</span>
+          </button>
+        </div>
+
+        <!-- Restaurar Dados Base das Planilhas -->
+        <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 space-y-2.5">
+          <p class="font-extrabold text-amber-900 dark:text-amber-300 text-sm">Modelos das Planilhas do Casal</p>
+          <p class="text-amber-800/80 dark:text-amber-200/70">Carrega itens padrão inspirados nas planilhas <em>Contas da Casa</em> e <em>FINANÇAS</em> para o mês atual caso esteja vazio.</p>
+          <button onclick="seedSampleDataForCurrentMonth(true)" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold">
+            Preencher Mês com Modelo da Casa
+          </button>
+        </div>
+
+        <button onclick="logoutHouse()" class="w-full py-3 rounded-2xl border border-rose-200 dark:border-rose-900 text-rose-600 font-bold hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Bloquear / Sair do Cofre
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PERSONALIZAR FOTOS DO CASAL & AVATARES ==================== -->
+  <div id="couple-photo-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-heart"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Nossas Fotos &amp; Perfil</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Sincroniza automaticamente no celular de vocês dois</p>
+          </div>
+        </div>
+        <button onclick="closeModal('couple-photo-modal')" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-5">
+        <!-- 1. Foto Principal do Casal -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">1. Foto do Casal (Capa &amp; Entrada)</span>
+            <button type="button" onclick="removeCustomPhoto('couplePhoto')" id="btn-remove-couple-photo" class="hidden text-[11px] font-bold text-rose-500 hover:underline">
+              Remover foto
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div id="preview-couple-photo" class="w-28 h-28 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-700 border-2 border-emerald-500/50 flex items-center justify-center shrink-0 shadow">
+              <!-- Preview via JS -->
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-2">
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Escolha aquela foto especial do noivado, ano novo ou viagem direto da galeria do celular!
+              </p>
+              <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer shadow-sm transition active:scale-95">
+                <i class="fa-solid fa-image"></i>
+                <span>Escolher Foto do Casal</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'couplePhoto')" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Avatares Individuais (João e Letícia) -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-3">2. Fotos Individuais (Avatares)</span>
+          <div class="grid grid-cols-2 gap-3">
+            <!-- João -->
+            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex flex-col items-center text-center">
+              <div id="preview-avatar-joao" class="w-16 h-16 rounded-full bg-emerald-600 text-white font-extrabold text-xl flex items-center justify-center overflow-hidden mb-2 shadow">J</div>
+              <p class="text-xs font-bold text-slate-800 dark:text-white mb-2">João</p>
+              <label class="w-full py-1.5 px-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold cursor-pointer hover:bg-emerald-100 transition">
+                <i class="fa-solid fa-camera mr-1"></i>Alterar
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'joaoAvatar')" />
+              </label>
+              <button type="button" onclick="removeCustomPhoto('joaoAvatar')" id="btn-remove-joao-avatar" class="hidden mt-1 text-[10px] text-rose-500 hover:underline">Remover</button>
+            </div>
+
+            <!-- Letícia -->
+            <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex flex-col items-center text-center">
+              <div id="preview-avatar-leticia" class="w-16 h-16 rounded-full bg-rose-500 text-white font-extrabold text-xl flex items-center justify-center overflow-hidden mb-2 shadow">L</div>
+              <p class="text-xs font-bold text-slate-800 dark:text-white mb-2">Letícia</p>
+              <label class="w-full py-1.5 px-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-[11px] font-bold cursor-pointer hover:bg-rose-100 transition">
+                <i class="fa-solid fa-camera mr-1"></i>Alterar
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'leticiaAvatar')" />
+              </label>
+              <button type="button" onclick="removeCustomPhoto('leticiaAvatar')" id="btn-remove-leticia-avatar" class="hidden mt-1 text-[10px] text-rose-500 hover:underline">Remover</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Título & Frase Especial do Casal -->
+        <div class="space-y-3">
+          <div>
+            <label for="couple-title-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome / Título do Casal</label>
+            <input type="text" id="couple-title-input" placeholder="Ex: João & Letícia"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="couple-caption-input" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Frase ou Data Especial (Ex: Noivos • Rumo ao Nosso Lar)</label>
+            <input type="text" id="couple-caption-input" placeholder="Ex: Construindo nosso futuro juntos, um passo de cada vez."
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <button type="button" onclick="saveCoupleTextsAndClose()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+          Salvar &amp; Aplicar no App
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (SUBSTITUI ALERT) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- ==================== LÓGICA JAVASCRIPT + FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -------------------------------------------------------------------------
+    // 1. CONFIGURAÇÃO PWA DINÂMICA (ÍCONE SVG + MANIFEST.JSON DATA URI)
+    // -------------------------------------------------------------------------
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M256 112L96 240h48v160h96v-96h32v96h96V240h48L256 112z" fill="#ffffff"/><path d="M256 218c-14-18-42-18-54 0-12 18 0 42 54 74 54-32 66-56 54-74-12-18-40-18-54 0z" fill="#10b981"/></svg>`;
+      const iconDataUri = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(iconSvg)));
+      document.getElementById("apple-touch-icon").setAttribute("href", iconDataUri);
+
+      const manifest = {
+        name: "Nosso Lar • Finanças do Casal",
+        short_name: "Nosso Lar",
+        description: "Controle financeiro compartilhado de João & Letícia",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#059669",
+        orientation: "portrait",
+        icons: [
+          { src: iconDataUri, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconDataUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const manifestUri = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      document.getElementById("pwa-manifest").setAttribute("href", manifestUri);
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const box = document.getElementById("native-install-box");
+      if (box) box.classList.remove("hidden");
+    });
+
+    window.triggerNativeInstall = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      closeModal("install-modal");
+    };
+
+    // -------------------------------------------------------------------------
+    // 2. ESTADO GLOBAL & CATEGORIAS REAIS DAS PLANILHAS DO CASAL
+    // -------------------------------------------------------------------------
+    const CATEGORIES_CONFIG = {
+      fixed: [
+        { name: "Moradia (Aluguel/Casa)", icon: "fa-house", color: "#4f46e5" },
+        { name: "Saúde (Plano/Consultas)", icon: "fa-heart-pulse", color: "#e11d48" },
+        { name: "Carro (Seguro/IPVA)", icon: "fa-car", color: "#0284c7" },
+        { name: "Contas & Internet", icon: "fa-wifi", color: "#0d9488" },
+        { name: "Assinaturas & Apps", icon: "fa-repeat", color: "#7c3aed" },
+        { name: "Parcelamentos Casa", icon: "fa-credit-card", color: "#d97706" }
+      ],
+      daily: [
+        { name: "Mercado & Feira", icon: "fa-basket-shopping", color: "#10b981" },
+        { name: "Lanche / Delivery", icon: "fa-burger", color: "#f59e0b" },
+        { name: "Gasolina & Pedágio", icon: "fa-gas-pump", color: "#3b82f6" },
+        { name: "Shopee / Shein / Online", icon: "fa-bag-shopping", color: "#ec4899" },
+        { name: "Roupas & Cosméticos", icon: "fa-shirt", color: "#8b5cf6" },
+        { name: "Cachorras (Maya & Dálmata)", icon: "fa-paw", color: "#f97316" },
+        { name: "Farmácia & Saúde", icon: "fa-pills", color: "#ef4444" },
+        { name: "Lazer, Cinema & Presentes", icon: "fa-ticket", color: "#06b6d4" }
+      ],
+      income: [
+        { name: "Salário / Docência", icon: "fa-chalkboard-user", color: "#059669" },
+        { name: "Bolsas & Projetos (PIBID/INEP)", icon: "fa-graduation-cap", color: "#0284c7" },
+        { name: "Salário Letícia", icon: "fa-briefcase", color: "#db2777" },
+        { name: "Renda Extra / Outros", icon: "fa-coins", color: "#d97706" }
+      ]
+    };
+
+    const state = {
+      currentUserProfile: "João",
+      housePin: "2026",
+      isUnlocked: false,
+      selectedYear: new Date().getFullYear(),
+      selectedMonth: new Date().getMonth(), // 0-11
+      activeTab: "dashboard",
+      dailyFilter: "all",
+      entries: [],      // Todos os lançamentos sincronizados
+      caixinhas: [],    // Caixinhas sincronizadas
+      coupleProfile: {
+        couplePhoto: "",
+        joaoAvatar: "",
+        leticiaAvatar: "",
+        title: "João & Letícia",
+        caption: "Construindo nosso futuro juntos, um passo de cada vez."
+      },
+      firebaseReady: false,
+      fbUser: null,
+      db: null,
+      appId: "nosso-lar-casal"
+    };
+
+    let categoryChartInstance = null;
+    let trendChartInstance = null;
+
+    // Arte vetorial romântica padrão enquanto o casal não sobe uma foto da galeria
+    const DEFAULT_COUPLE_ART_SVG = `
+      <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="romanticBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#059669"/>
+            <stop offset="55%" stop-color="#0d9488"/>
+            <stop offset="100%" stop-color="#e11d48"/>
+          </linearGradient>
+        </defs>
+        <rect width="200" height="200" fill="url(#romanticBg)"/>
+        <circle cx="155" cy="45" r="28" fill="#ffffff" fill-opacity="0.12"/>
+        <circle cx="40" cy="160" r="36" fill="#ffffff" fill-opacity="0.1"/>
+        <!-- Silhueta estilizada de casinha + corações -->
+        <path d="M100 48 L44 92 H62 V152 H138 V92 H156 L100 48 Z" fill="#ffffff" fill-opacity="0.92"/>
+        <path d="M100 94 C91 83 74 85 74 99 C74 113 100 129 100 129 C100 129 126 113 126 99 C126 85 109 83 100 94 Z" fill="#e11d48"/>
+        <circle cx="100" cy="74" r="5" fill="#10b981"/>
+      </svg>
+    `;
+
+    // -------------------------------------------------------------------------
+    // 3. INICIALIZAÇÃO FIREBASE (AUTH + FIRESTORE REAL-TIME)
+    // -------------------------------------------------------------------------
+    async function initFirebase() {
+      loadLocalCoupleProfileCache();
+      renderCoupleBranding();
+      try {
+        if (typeof __firebase_config === "undefined") {
+          console.warn("Firebase config não encontrada; operando em modo memória.");
+          seedInitialInMemoryIfEmpty();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        state.appId = typeof __app_id !== "undefined" ? __app_id : "nosso-lar-casal";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        // REGRA 3: Autenticar ANTES de qualquer consulta Firestore
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+          state.fbUser = user;
+          state.firebaseReady = true;
+          await loadHouseSettings();
+          subscribeToFirestoreData();
+        });
+      } catch (err) {
+        console.error("Erro ao iniciar Firebase:", err);
+        seedInitialInMemoryIfEmpty();
+      }
+    }
+
+    // Carrega o PIN compartilhado da casa (ou cria o padrão "2026")
+    async function loadHouseSettings() {
+      if (!state.fbUser || !state.db) return;
+      try {
+        // REGRA 1: Caminho estrito /artifacts/{appId}/public/data/{collectionName}
+        const settingsRef = doc(state.db, "artifacts", state.appId, "public", "data", "house_settings", "config");
+        const snap = await getDoc(settingsRef);
+        if (snap.exists() && snap.data().pin) {
+          state.housePin = snap.data().pin;
+        } else {
+          await setDoc(settingsRef, { pin: "2026", updatedAt: new Date().toISOString() });
+        }
+      } catch (e) {
+        console.error("Erro ao ler configurações da casa:", e);
+      }
+    }
+
+    // Escuta em tempo real lançamentos, caixinhas e fotos do casal
+    function subscribeToFirestoreData() {
+      if (!state.fbUser || !state.db) return;
+
+      // Sincronização em tempo real das fotos e identidade do casal
+      const profileDocRef = doc(state.db, "artifacts", state.appId, "public", "data", "house_settings", "couple_profile");
+      onSnapshot(profileDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          state.coupleProfile = {
+            couplePhoto: data.couplePhoto || "",
+            joaoAvatar: data.joaoAvatar || "",
+            leticiaAvatar: data.leticiaAvatar || "",
+            title: data.title || "João & Letícia",
+            caption: data.caption || "Construindo nosso futuro juntos, um passo de cada vez."
+          };
+          saveLocalCoupleProfileCache();
+          renderCoupleBranding();
+          renderAll();
+        }
+      }, (err) => {
+        console.warn("Aviso ao sincronizar perfil visual:", err);
+      });
+
+      // Coleção de lançamentos compartilhados do casal
+      const entriesCol = collection(state.db, "artifacts", state.appId, "public", "data", "couple_entries");
+      onSnapshot(entriesCol, (snapshot) => {
+        const items = [];
+        snapshot.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        state.entries = items;
+
+        // Se o banco estiver totalmente vazio na primeira vez, popula com base nas planilhas
+        if (items.length === 0 && !sessionStorage.getItem("seeded_once")) {
+          sessionStorage.setItem("seeded_once", "1");
+          seedSampleDataForCurrentMonth(false);
+        } else {
+          renderAll();
+        }
+      }, (error) => {
+        console.error("Erro onSnapshot entries:", error);
+        showToast("Erro ao sincronizar lançamentos.", "error");
+      });
+
+      // Coleção de Caixinhas compartilhadas
+      const caixinhasCol = collection(state.db, "artifacts", state.appId, "public", "data", "couple_caixinhas");
+      onSnapshot(caixinhasCol, (snapshot) => {
+        const boxes = [];
+        snapshot.forEach((docSnap) => {
+          boxes.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        state.caixinhas = boxes;
+
+        if (boxes.length === 0 && !sessionStorage.getItem("seeded_boxes")) {
+          sessionStorage.setItem("seeded_boxes", "1");
+          seedDefaultCaixinhas();
+        } else {
+          renderAll();
+        }
+      }, (error) => {
+        console.error("Erro onSnapshot caixinhas:", error);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. DADOS BASE INSPIRADOS NAS PLANILHAS REAIS DO DRIVE
+    // -------------------------------------------------------------------------
+    function getMonthKey(year, month) {
+      return `${year}-${String(month + 1).padStart(2, "0")}`;
+    }
+
+    async function seedDefaultCaixinhas() {
+      const defaultBoxes = [
+        { name: "Caixinha Nós (Juntos)", balance: 1850.00, goal: 10000.00, icon: "fa-heart", color: "emerald" },
+        { name: "Reserva de Emergência", balance: 3200.00, goal: 15000.00, icon: "fa-shield-halved", color: "teal" }
+      ];
+      for (const b of defaultBoxes) {
+        if (state.firebaseReady && state.fbUser) {
+          await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "couple_caixinhas"), b);
+        } else {
+          state.caixinhas.push({ id: crypto.randomUUID(), ...b });
+        }
+      }
+      renderAll();
+    }
+
+    window.seedSampleDataForCurrentMonth = async function(manualTrigger = false) {
+      const y = state.selectedYear;
+      const m = state.selectedMonth;
+      const mk = getMonthKey(y, m);
+      const datePrefix = `${y}-${String(m + 1).padStart(2, "0")}`;
+
+      // Mês anterior para comparação inteligente no painel
+      const prevDate = new Date(y, m - 1, 1);
+      const prevMk = getMonthKey(prevDate.getFullYear(), prevDate.getMonth());
+      const prevPrefix = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+
+      const sampleEntries = [
+        // Ganhos Mês Atual (Inspirados na aba entradas/bolsas)
+        { type: "income", title: "Salário Docência (SEEDUC / Escola)", amount: 3450.00, category: "Salário / Docência", person: "João", date: `${datePrefix}-05`, monthKey: mk },
+        { type: "income", title: "Bolsa Projeto / PIBID / INEP", amount: 700.00, category: "Bolsas & Projetos (PIBID/INEP)", person: "João", date: `${datePrefix}-10`, monthKey: mk },
+        { type: "income", title: "Salário Letícia", amount: 2600.00, category: "Salário Letícia", person: "Letícia", date: `${datePrefix}-05`, monthKey: mk },
+
+        // Contas da Casa Fixas (Valores reais da planilha Contas Setembro 2023 a Setembro 2024)
+        { type: "fixed", title: "Aluguel da Casa", amount: 1300.00, category: "Moradia (Aluguel/Casa)", person: "Casal", date: `${datePrefix}-10`, monthKey: mk, paid: true, installment: "Fixo Mensal" },
+        { type: "fixed", title: "Plano de Saúde", amount: 698.11, category: "Saúde (Plano/Consultas)", person: "Casal", date: `${datePrefix}-12`, monthKey: mk, paid: true, installment: "Fixo Mensal" },
+        { type: "fixed", title: "Seguro do Carro", amount: 296.21, category: "Carro (Seguro/IPVA)", person: "João", date: `${datePrefix}-15`, monthKey: mk, paid: false, installment: "Parcela 8/12" },
+        { type: "fixed", title: "Internet Fibra Casa", amount: 99.90, category: "Contas & Internet", person: "Casal", date: `${datePrefix}-18`, monthKey: mk, paid: false, installment: "Fixo Mensal" },
+        { type: "fixed", title: "Plano de Celular", amount: 64.44, category: "Contas & Internet", person: "João", date: `${datePrefix}-20`, monthKey: mk, paid: false, installment: "Fixo Mensal" },
+        { type: "fixed", title: "Spotify Duo / Família", amount: 40.90, category: "Assinaturas & Apps", person: "Casal", date: `${datePrefix}-08`, monthKey: mk, paid: true, installment: "Fixo Mensal" },
+        { type: "fixed", title: "Google One Armazenamento", amount: 99.99, category: "Assinaturas & Apps", person: "João", date: `${datePrefix}-14`, monthKey: mk, paid: true, installment: "Anual / Cota" },
+
+        // Dia a Dia Mês Atual (Inspirados na planilha FINANÇAS)
+        { type: "daily", title: "Compras do Mês Supermercado", amount: 680.50, category: "Mercado & Feira", person: "Casal", paymentMethod: "Débito / Pix", date: `${datePrefix}-06`, monthKey: mk },
+        { type: "daily", title: "Ração Maya & Dálmata + Petisco", amount: 165.00, category: "Cachorras (Maya & Dálmata)", person: "Letícia", paymentMethod: "Débito / Pix", date: `${datePrefix}-09`, monthKey: mk },
+        { type: "daily", title: "Abastecimento Posto + Pedágio", amount: 240.00, category: "Gasolina & Pedágio", person: "João", paymentMethod: "Cartão de Crédito", date: `${datePrefix}-11`, monthKey: mk },
+        { type: "daily", title: "Pedidos Shopee & Shein Casa/Roupas", amount: 310.00, category: "Shopee / Shein / Online", person: "Letícia", paymentMethod: "Cartão de Crédito", date: `${datePrefix}-13`, monthKey: mk },
+        { type: "daily", title: "Lanche Fim de Semana & Pizza", amount: 145.00, category: "Lanche / Delivery", person: "João", paymentMethod: "Cartão de Crédito", date: `${datePrefix}-14`, monthKey: mk },
+        { type: "daily", title: "Cinema + Pipoca do Casal", amount: 92.00, category: "Lazer, Cinema & Presentes", person: "João", paymentMethod: "Débito / Pix", date: `${datePrefix}-16`, monthKey: mk }
+      ];
+
+      // Se não há histórico do mês anterior, cria também para habilitar o comparativo inteligente
+      const hasPrev = state.entries.some((e) => e.monthKey === prevMk);
+      if (!hasPrev) {
+        sampleEntries.push(
+          { type: "income", title: "Salário Docência", amount: 3450.00, category: "Salário / Docência", person: "João", date: `${prevPrefix}-05`, monthKey: prevMk },
+          { type: "income", title: "Salário Letícia", amount: 2600.00, category: "Salário Letícia", person: "Letícia", date: `${prevPrefix}-05`, monthKey: prevMk },
+          { type: "fixed", title: "Aluguel da Casa", amount: 1300.00, category: "Moradia (Aluguel/Casa)", person: "Casal", date: `${prevPrefix}-10`, monthKey: prevMk, paid: true, installment: "Fixo Mensal" },
+          { type: "fixed", title: "Plano de Saúde", amount: 698.11, category: "Saúde (Plano/Consultas)", person: "Casal", date: `${prevPrefix}-12`, monthKey: prevMk, paid: true, installment: "Fixo Mensal" },
+          { type: "fixed", title: "Seguro do Carro", amount: 296.21, category: "Carro (Seguro/IPVA)", person: "João", date: `${prevPrefix}-15`, monthKey: prevMk, paid: true, installment: "Parcela 7/12" },
+          { type: "fixed", title: "Internet Fibra Casa", amount: 99.90, category: "Contas & Internet", person: "Casal", date: `${prevPrefix}-18`, monthKey: prevMk, paid: true, installment: "Fixo Mensal" },
+          { type: "daily", title: "Supermercado Mês Anterior", amount: 610.00, category: "Mercado & Feira", person: "Casal", paymentMethod: "Débito / Pix", date: `${prevPrefix}-07`, monthKey: prevMk },
+          { type: "daily", title: "Shopee / Online Anterior", amount: 140.00, category: "Shopee / Shein / Online", person: "Letícia", paymentMethod: "Cartão de Crédito", date: `${prevPrefix}-12`, monthKey: prevMk },
+          { type: "daily", title: "Lanches & Delivery Anterior", amount: 110.00, category: "Lanche / Delivery", person: "João", paymentMethod: "Débito / Pix", date: `${prevPrefix}-19`, monthKey: prevMk },
+          { type: "daily", title: "Gasolina Mês Anterior", amount: 220.00, category: "Gasolina & Pedágio", person: "João", paymentMethod: "Cartão de Crédito", date: `${prevPrefix}-15`, monthKey: prevMk }
+        );
+      }
+
+      for (const item of sampleEntries) {
+        if (state.firebaseReady && state.fbUser) {
+          await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "couple_entries"), item);
+        } else {
+          state.entries.push({ id: crypto.randomUUID(), ...item });
+        }
+      }
+
+      if (manualTrigger) {
+        closeModal("settings-modal");
+        showToast("Modelo das planilhas carregado com sucesso!", "success");
+      }
+      renderAll();
+    };
+
+    function seedInitialInMemoryIfEmpty() {
+      if (state.caixinhas.length === 0) seedDefaultCaixinhas();
+      if (state.entries.length === 0) seedSampleDataForCurrentMonth(false);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. AUTENTICAÇÃO E CONTROLE DE ACESSO DO CASAL
+    // -------------------------------------------------------------------------
+    window.selectProfile = function(name) {
+      state.currentUserProfile = name;
+      const btnJoao = document.getElementById("btn-profile-joao");
+      const btnLeticia = document.getElementById("btn-profile-leticia");
+
+      if (name === "João") {
+        btnJoao.className = "profile-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100 transition-all";
+        btnLeticia.className = "profile-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 hover:border-emerald-400 transition-all";
+      } else {
+        btnLeticia.className = "profile-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100 transition-all";
+        btnJoao.className = "profile-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-slate-700 dark:text-slate-300 hover:border-emerald-400 transition-all";
+      }
+    };
+
+    window.enterHouseApp = function() {
+      const enteredPin = document.getElementById("house-pin-input").value.trim();
+      if (enteredPin !== state.housePin) {
+        showToast("Código da casa incorreto! Tente novamente.", "error");
+        return;
+      }
+      state.isUnlocked = true;
+      sessionStorage.setItem("nosso_lar_unlocked", "1");
+      sessionStorage.setItem("nosso_lar_profile", state.currentUserProfile);
+
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      updateProfileUI();
+      renderAll();
+      showToast(`Bem-vindo(a), ${state.currentUserProfile}!`, "success");
+    };
+
+    window.switchUserQuick = function() {
+      state.currentUserProfile = state.currentUserProfile === "João" ? "Letícia" : "João";
+      sessionStorage.setItem("nosso_lar_profile", state.currentUserProfile);
+      updateProfileUI();
+      showToast(`Perfil alternado para ${state.currentUserProfile}`, "info");
+    };
+
+    window.logoutHouse = function() {
+      state.isUnlocked = false;
+      sessionStorage.removeItem("nosso_lar_unlocked");
+      closeModal("settings-modal");
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
+    };
+
+    window.updateHousePin = async function() {
+      const newPin = document.getElementById("settings-pin-input").value.trim();
+      if (newPin.length < 4) {
+        showToast("O código deve ter pelo menos 4 caracteres.", "error");
+        return;
+      }
+      state.housePin = newPin;
+      if (state.firebaseReady && state.fbUser) {
+        const settingsRef = doc(state.db, "artifacts", state.appId, "public", "data", "house_settings", "config");
+        await setDoc(settingsRef, { pin: newPin, updatedAt: new Date().toISOString() });
+      }
+      document.getElementById("settings-pin-input").value = "";
+      showToast("Novo código secreto da casa salvo!", "success");
+    };
+
+    function updateProfileUI() {
+      const isJoao = state.currentUserProfile === "João";
+      const avatar = document.getElementById("sidebar-avatar");
+      const customImg = isJoao ? state.coupleProfile.joaoAvatar : state.coupleProfile.leticiaAvatar;
+      avatar.className = `w-9 h-9 rounded-full ${isJoao ? "bg-emerald-600" : "bg-rose-500"} text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0`;
+      if (customImg) {
+        avatar.innerHTML = `<img src="${customImg}" alt="${state.currentUserProfile}" class="w-full h-full object-cover" />`;
+      } else {
+        avatar.textContent = isJoao ? "J" : "L";
+      }
+      document.getElementById("sidebar-username").textContent = state.currentUserProfile;
+      document.getElementById("mobile-username").textContent = state.currentUserProfile;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5B. FOTOS DO CASAL, COMPRESSÃO VIA CANVAS & SINCRONIZAÇÃO
+    // -------------------------------------------------------------------------
+    function loadLocalCoupleProfileCache() {
+      try {
+        const raw = localStorage.getItem("nosso_lar_couple_profile");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.coupleProfile = { ...state.coupleProfile, ...parsed };
+        }
+      } catch (e) {
+        // Ignora caso storage esteja indisponível
+      }
+    }
+
+    function saveLocalCoupleProfileCache() {
+      try {
+        localStorage.setItem("nosso_lar_couple_profile", JSON.stringify(state.coupleProfile));
+      } catch (e) {
+        // Ignora limite de quota se houver
+      }
+    }
+
+    async function persistCoupleProfileToCloud() {
+      saveLocalCoupleProfileCache();
+      if (state.firebaseReady && state.fbUser && state.db) {
+        try {
+          const profileDocRef = doc(state.db, "artifacts", state.appId, "public", "data", "house_settings", "couple_profile");
+          await setDoc(profileDocRef, {
+            ...state.coupleProfile,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error("Erro ao sincronizar foto na nuvem:", err);
+          showToast("Foto salva localmente (verifique conexão).", "info");
+        }
+      }
+    }
+
+    // Comprime imagem via <canvas> com recorte quadrado centralizado para caber leve no Firestore (< 1MB)
+    function compressImageFile(file, maxDimension = 480, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const size = Math.min(img.width, img.height);
+            const sx = (img.width - size) / 2;
+            const sy = (img.height - size) / 2;
+
+            canvas.width = maxDimension;
+            canvas.height = maxDimension;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, sx, sy, size, size, 0, 0, maxDimension, maxDimension);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleImageUpload = async function(event, targetField) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      try {
+        showToast("Otimizando foto...", "info");
+        const isAvatar = targetField !== "couplePhoto";
+        const compressedDataUrl = await compressImageFile(file, isAvatar ? 220 : 520, isAvatar ? 0.78 : 0.82);
+
+        state.coupleProfile[targetField] = compressedDataUrl;
+        await persistCoupleProfileToCloud();
+        renderCoupleBranding();
+        renderCouplePhotoModalPreviews();
+        renderAll();
+        showToast("Foto atualizada e sincronizada para o casal!", "success");
+      } catch (err) {
+        console.error("Erro ao processar imagem:", err);
+        showToast("Não foi possível carregar esta imagem.", "error");
+      } finally {
+        event.target.value = "";
+      }
+    };
+
+    window.removeCustomPhoto = async function(targetField) {
+      state.coupleProfile[targetField] = "";
+      await persistCoupleProfileToCloud();
+      renderCoupleBranding();
+      renderCouplePhotoModalPreviews();
+      renderAll();
+      showToast("Foto removida.", "info");
+    };
+
+    window.openCouplePhotoModal = function() {
+      document.getElementById("couple-title-input").value = state.coupleProfile.title || "João & Letícia";
+      document.getElementById("couple-caption-input").value = state.coupleProfile.caption || "";
+      renderCouplePhotoModalPreviews();
+      const modal = document.getElementById("couple-photo-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.saveCoupleTextsAndClose = async function() {
+      const newTitle = document.getElementById("couple-title-input").value.trim() || "João & Letícia";
+      const newCaption = document.getElementById("couple-caption-input").value.trim() || "Construindo nosso futuro juntos, um passo de cada vez.";
+      state.coupleProfile.title = newTitle;
+      state.coupleProfile.caption = newCaption;
+      await persistCoupleProfileToCloud();
+      renderCoupleBranding();
+      closeModal("couple-photo-modal");
+      showToast("Personalização do casal salva!", "success");
+    };
+
+    function renderCouplePhotoModalPreviews() {
+      const { couplePhoto, joaoAvatar, leticiaAvatar } = state.coupleProfile;
+
+      // Preview foto principal
+      const prevCouple = document.getElementById("preview-couple-photo");
+      const btnRemCouple = document.getElementById("btn-remove-couple-photo");
+      if (couplePhoto) {
+        prevCouple.innerHTML = `<img src="${couplePhoto}" alt="Foto do casal" class="w-full h-full object-cover" />`;
+        btnRemCouple.classList.remove("hidden");
+      } else {
+        prevCouple.innerHTML = DEFAULT_COUPLE_ART_SVG;
+        btnRemCouple.classList.add("hidden");
+      }
+
+      // Preview João
+      const prevJoao = document.getElementById("preview-avatar-joao");
+      const btnRemJoao = document.getElementById("btn-remove-joao-avatar");
+      if (joaoAvatar) {
+        prevJoao.innerHTML = `<img src="${joaoAvatar}" alt="João" class="w-full h-full object-cover" />`;
+        btnRemJoao.classList.remove("hidden");
+      } else {
+        prevJoao.textContent = "J";
+        btnRemJoao.classList.add("hidden");
+      }
+
+      // Preview Letícia
+      const prevLeticia = document.getElementById("preview-avatar-leticia");
+      const btnRemLeticia = document.getElementById("btn-remove-leticia-avatar");
+      if (leticiaAvatar) {
+        prevLeticia.innerHTML = `<img src="${leticiaAvatar}" alt="Letícia" class="w-full h-full object-cover" />`;
+        btnRemLeticia.classList.remove("hidden");
+      } else {
+        prevLeticia.textContent = "L";
+        btnRemLeticia.classList.add("hidden");
+      }
+    }
+
+    function getPersonAvatarHTML(personName, sizeClasses = "w-9 h-9 text-sm") {
+      if (personName === "João") {
+        if (state.coupleProfile.joaoAvatar) {
+          return `<div class="${sizeClasses} rounded-full overflow-hidden shrink-0 border border-emerald-500/40"><img src="${state.coupleProfile.joaoAvatar}" alt="João" class="w-full h-full object-cover" /></div>`;
+        }
+        return `<div class="${sizeClasses} rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0">J</div>`;
+      }
+      if (personName === "Letícia") {
+        if (state.coupleProfile.leticiaAvatar) {
+          return `<div class="${sizeClasses} rounded-full overflow-hidden shrink-0 border border-rose-500/40"><img src="${state.coupleProfile.leticiaAvatar}" alt="Letícia" class="w-full h-full object-cover" /></div>`;
+        }
+        return `<div class="${sizeClasses} rounded-full bg-rose-500 text-white font-bold flex items-center justify-center shrink-0">L</div>`;
+      }
+      // Casal
+      if (state.coupleProfile.couplePhoto) {
+        return `<div class="${sizeClasses} rounded-full overflow-hidden shrink-0 border border-teal-400/50"><img src="${state.coupleProfile.couplePhoto}" alt="Casal" class="w-full h-full object-cover" /></div>`;
+      }
+      return `<div class="${sizeClasses} rounded-full bg-teal-600 text-white font-bold flex items-center justify-center shrink-0"><i class="fa-solid fa-heart text-[10px]"></i></div>`;
+    }
+
+    function renderCoupleBranding() {
+      const { couplePhoto, joaoAvatar, leticiaAvatar, title, caption } = state.coupleProfile;
+
+      // Tela de Entrada (Auth Screen)
+      const authPhotoBox = document.getElementById("auth-couple-photo-box");
+      if (authPhotoBox) {
+        authPhotoBox.innerHTML = couplePhoto
+          ? `<img src="${couplePhoto}" alt="Foto do casal" class="w-full h-full object-cover" />`
+          : DEFAULT_COUPLE_ART_SVG;
+      }
+      const authSub = document.getElementById("auth-couple-subtitle");
+      if (authSub) authSub.textContent = `Finanças compartilhadas • ${title}`;
+
+      const authJoao = document.getElementById("auth-avatar-joao");
+      if (authJoao) {
+        authJoao.innerHTML = joaoAvatar ? `<img src="${joaoAvatar}" alt="João" class="w-full h-full object-cover" />` : "J";
+      }
+      const authLeticia = document.getElementById("auth-avatar-leticia");
+      if (authLeticia) {
+        authLeticia.innerHTML = leticiaAvatar ? `<img src="${leticiaAvatar}" alt="Letícia" class="w-full h-full object-cover" />` : "L";
+      }
+
+      // Banner Principal do Painel (Dashboard Hero)
+      const heroPortrait = document.getElementById("hero-couple-portrait");
+      const heroBg = document.getElementById("hero-couple-bg");
+      const heroCta = document.getElementById("hero-photo-cta");
+      if (heroPortrait) {
+        heroPortrait.innerHTML = couplePhoto
+          ? `<img src="${couplePhoto}" alt="${title}" class="w-full h-full object-cover" />`
+          : DEFAULT_COUPLE_ART_SVG;
+      }
+      if (heroBg) {
+        heroBg.style.backgroundImage = couplePhoto ? `url('${couplePhoto}')` : "none";
+      }
+      if (heroCta) {
+        heroCta.textContent = couplePhoto ? "Trocar foto do casal ✨" : "Toque para colocar uma foto nossa 📸";
+      }
+
+      const heroTitle = document.getElementById("hero-couple-title");
+      const heroCaption = document.getElementById("hero-couple-caption");
+      if (heroTitle) heroTitle.textContent = title;
+      if (heroCaption) heroCaption.textContent = caption;
+
+      const miniJoao = document.getElementById("hero-mini-joao");
+      const miniLeticia = document.getElementById("hero-mini-leticia");
+      if (miniJoao) {
+        miniJoao.innerHTML = joaoAvatar ? `<img src="${joaoAvatar}" alt="João" class="w-full h-full object-cover" />` : "J";
+      }
+      if (miniLeticia) {
+        miniLeticia.innerHTML = leticiaAvatar ? `<img src="${leticiaAvatar}" alt="Letícia" class="w-full h-full object-cover" />` : "L";
+      }
+
+      updateProfileUI();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. NAVEGAÇÃO ENTRE ABAS E MESES
+    // -------------------------------------------------------------------------
+    window.switchTab = function(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-section").forEach((sec) => sec.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      const titles = {
+        dashboard: "Painel & Economia",
+        fixed: "Contas da Casa",
+        daily: "Dia a Dia",
+        income: "Ganhos & Caixinhas"
+      };
+      document.getElementById("header-page-title").textContent = titles[tabName] || "Nosso Lar";
+
+      // Estilização Desktop Nav
+      document.querySelectorAll(".nav-btn-desktop").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 transition"
+          : "nav-btn-desktop w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+      });
+
+      // Estilização Mobile Bottom Nav
+      document.querySelectorAll(".nav-btn-mobile").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 transition"
+          : "nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-400 dark:text-slate-500 transition";
+      });
+
+      if (tabName === "dashboard") {
+        renderCharts();
+      }
+    };
+
+    window.changeMonth = function(delta) {
+      const d = new Date(state.selectedYear, state.selectedMonth + delta, 1);
+      state.selectedYear = d.getFullYear();
+      state.selectedMonth = d.getMonth();
+      renderAll();
+    };
+
+    function updateMonthLabel() {
+      const d = new Date(state.selectedYear, state.selectedMonth, 1);
+      const formatted = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      document.getElementById("current-month-label").textContent = formatted;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. CRUD DE LANÇAMENTOS & CAIXINHAS
+    // -------------------------------------------------------------------------
+    window.openNewEntryModal = function(defaultType = "daily", editItem = null) {
+      const modal = document.getElementById("entry-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (editItem) {
+        document.getElementById("entry-modal-title").textContent = "Editar Lançamento";
+        document.getElementById("entry-id").value = editItem.id;
+        setEntryType(editItem.type);
+        document.getElementById("entry-amount").value = editItem.amount;
+        document.getElementById("entry-date").value = editItem.date;
+        document.getElementById("entry-title").value = editItem.title;
+        document.getElementById("entry-category").value = editItem.category;
+        document.getElementById("entry-person").value = editItem.person || state.currentUserProfile;
+        if (editItem.type === "daily" && editItem.paymentMethod) {
+          const radio = document.querySelector(`input[name="paymentMethod"][value="${editItem.paymentMethod}"]`);
+          if (radio) radio.checked = true;
+        }
+        if (editItem.type === "fixed") {
+          document.getElementById("entry-installment").value = editItem.installment || "";
+          document.getElementById("entry-paid").checked = !!editItem.paid;
+        }
+      } else {
+        document.getElementById("entry-modal-title").textContent = "Novo Lançamento";
+        document.getElementById("entry-id").value = "";
+        setEntryType(defaultType);
+        document.getElementById("entry-amount").value = "";
+        document.getElementById("entry-title").value = "";
+        document.getElementById("entry-person").value = state.currentUserProfile;
+        document.getElementById("entry-installment").value = "Fixo Mensal";
+        document.getElementById("entry-paid").checked = false;
+
+        // Data padrão dentro do mês selecionado
+        const today = new Date();
+        const day = (today.getFullYear() === state.selectedYear && today.getMonth() === state.selectedMonth)
+          ? String(today.getDate()).padStart(2, "0")
+          : "10";
+        document.getElementById("entry-date").value = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, "0")}-${day}`;
+      }
+    };
+
+    window.setEntryType = function(type) {
+      document.getElementById("entry-type").value = type;
+      document.querySelectorAll(".etype-btn").forEach((btn) => {
+        const active = btn.dataset.etype === type;
+        btn.className = active
+          ? "etype-btn py-2.5 px-2 rounded-2xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 transition"
+          : "etype-btn py-2.5 px-2 rounded-2xl text-xs font-semibold border-2 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 transition";
+      });
+
+      // Atualiza opções de categoria
+      const catSelect = document.getElementById("entry-category");
+      const cats = CATEGORIES_CONFIG[type] || [];
+      catSelect.innerHTML = cats.map((c) => `<option value="${c.name}">${c.name}</option>`).join("");
+
+      // Mostra/esconde campos extras
+      document.getElementById("daily-extra-fields").classList.toggle("hidden", type !== "daily");
+      document.getElementById("fixed-extra-fields").classList.toggle("hidden", type !== "fixed");
+    };
+
+    window.handleSaveEntry = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById("entry-id").value;
+      const type = document.getElementById("entry-type").value;
+      const amount = parseFloat(document.getElementById("entry-amount").value);
+      const dateStr = document.getElementById("entry-date").value;
+      const title = document.getElementById("entry-title").value.trim();
+      const category = document.getElementById("entry-category").value;
+      const person = document.getElementById("entry-person").value;
+
+      if (!amount || amount <= 0 || !title || !dateStr) return;
+
+      const monthKey = dateStr.slice(0, 7); // YYYY-MM
+      const payload = {
+        type,
+        amount,
+        date: dateStr,
+        monthKey,
+        title,
+        category,
+        person
+      };
+
+      if (type === "daily") {
+        const checkedPay = document.querySelector('input[name="paymentMethod"]:checked');
+        payload.paymentMethod = checkedPay ? checkedPay.value : "Débito / Pix";
+      } else if (type === "fixed") {
+        payload.installment = document.getElementById("entry-installment").value.trim() || "Fixo Mensal";
+        payload.paid = document.getElementById("entry-paid").checked;
+      }
+
+      try {
+        if (state.firebaseReady && state.fbUser) {
+          if (id) {
+            await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "couple_entries", id), payload);
+          } else {
+            await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "couple_entries"), payload);
+          }
+        } else {
+          if (id) {
+            const idx = state.entries.findIndex((x) => x.id === id);
+            if (idx > -1) state.entries[idx] = { id, ...payload };
+          } else {
+            state.entries.push({ id: crypto.randomUUID(), ...payload });
+          }
+          renderAll();
+        }
+        closeModal("entry-modal");
+        showToast(id ? "Lançamento atualizado!" : "Salvo com sucesso!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar lançamento.", "error");
+      }
+    };
+
+    window.toggleFixedPaid = async function(id) {
+      const item = state.entries.find((e) => e.id === id);
+      if (!item) return;
+      const newStatus = !item.paid;
+
+      if (state.firebaseReady && state.fbUser) {
+        await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "couple_entries", id), { paid: newStatus });
+      } else {
+        item.paid = newStatus;
+        renderAll();
+      }
+      showToast(newStatus ? `Marcado como pago!` : `Marcado como pendente.`, "info");
+    };
+
+    window.deleteEntry = async function(id) {
+      if (state.firebaseReady && state.fbUser) {
+        await deleteDoc(doc(state.db, "artifacts", state.appId, "public", "data", "couple_entries", id));
+      } else {
+        state.entries = state.entries.filter((e) => e.id !== id);
+        renderAll();
+      }
+      showToast("Item removido.", "info");
+    };
+
+    window.editEntryById = function(id) {
+      const item = state.entries.find((e) => e.id === id);
+      if (item) openNewEntryModal(item.type, item);
+    };
+
+    // Duplicar Contas Fixas do Mês Anterior
+    window.copyFixedFromPreviousMonth = async function() {
+      const prevDate = new Date(state.selectedYear, state.selectedMonth - 1, 1);
+      const prevMk = getMonthKey(prevDate.getFullYear(), prevDate.getMonth());
+      const currMk = getMonthKey(state.selectedYear, state.selectedMonth);
+
+      const prevFixed = state.entries.filter((e) => e.type === "fixed" && e.monthKey === prevMk);
+      if (prevFixed.length === 0) {
+        showToast("Não há contas fixas no mês anterior para copiar.", "error");
+        return;
+      }
+
+      for (const item of prevFixed) {
+        const dayPart = item.date ? item.date.slice(8, 10) : "10";
+        const newItem = {
+          type: "fixed",
+          title: item.title,
+          amount: item.amount,
+          category: item.category,
+          person: item.person,
+          installment: item.installment || "Fixo Mensal",
+          paid: false,
+          date: `${currMk}-${dayPart}`,
+          monthKey: currMk
+        };
+        if (state.firebaseReady && state.fbUser) {
+          await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "couple_entries"), newItem);
+        } else {
+          state.entries.push({ id: crypto.randomUUID(), ...newItem });
+        }
+      }
+      renderAll();
+      showToast(`${prevFixed.length} contas fixas copiadas para este mês!`, "success");
+    };
+
+    // Duplicar Ganhos do Mês Anterior
+    window.copyIncomesFromPreviousMonth = async function() {
+      const prevDate = new Date(state.selectedYear, state.selectedMonth - 1, 1);
+      const prevMk = getMonthKey(prevDate.getFullYear(), prevDate.getMonth());
+      const currMk = getMonthKey(state.selectedYear, state.selectedMonth);
+
+      const prevIncomes = state.entries.filter((e) => e.type === "income" && e.monthKey === prevMk);
+      if (prevIncomes.length === 0) {
+        showToast("Não há ganhos registrados no mês anterior.", "error");
+        return;
+      }
+
+      for (const item of prevIncomes) {
+        const dayPart = item.date ? item.date.slice(8, 10) : "05";
+        const newItem = {
+          type: "income",
+          title: item.title,
+          amount: item.amount,
+          category: item.category,
+          person: item.person,
+          date: `${currMk}-${dayPart}`,
+          monthKey: currMk
+        };
+        if (state.firebaseReady && state.fbUser) {
+          await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "couple_entries"), newItem);
+        } else {
+          state.entries.push({ id: crypto.randomUUID(), ...newItem });
+        }
+      }
+      renderAll();
+      showToast(`${prevIncomes.length} ganhos copiados para este mês!`, "success");
+    };
+
+    // Caixinhas do Casal
+    window.openCaixinhaModal = function(preselectId = null) {
+      const sel = document.getElementById("caixinha-select");
+      sel.innerHTML = state.caixinhas.map((c) => `<option value="${c.id}">${c.name} (${formatBRL(c.balance)})</option>`).join("")
+        + `<option value="__new__">+ Criar Nova Caixinha...</option>`;
+      if (preselectId) sel.value = preselectId;
+      toggleNewCaixinhaName();
+      document.getElementById("caixinha-amount").value = "";
+
+      const modal = document.getElementById("caixinha-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.toggleNewCaixinhaName = function() {
+      const isNew = document.getElementById("caixinha-select").value === "__new__";
+      document.getElementById("new-caixinha-fields").classList.toggle("hidden", !isNew);
+    };
+
+    window.handleSaveCaixinha = async function(e) {
+      e.preventDefault();
+      const selectedId = document.getElementById("caixinha-select").value;
+      const op = document.getElementById("caixinha-op").value;
+      const amount = parseFloat(document.getElementById("caixinha-amount").value);
+      if (!amount || amount <= 0) return;
+
+      if (selectedId === "__new__") {
+        const name = document.getElementById("caixinha-new-name").value.trim() || "Nova Meta do Casal";
+        const goal = parseFloat(document.getElementById("caixinha-new-goal").value) || 5000;
+        const newBox = {
+          name,
+          balance: op === "deposit" ? amount : 0,
+          goal,
+          icon: "fa-star",
+          color: "emerald"
+        };
+        if (state.firebaseReady && state.fbUser) {
+          await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "couple_caixinhas"), newBox);
+        } else {
+          state.caixinhas.push({ id: crypto.randomUUID(), ...newBox });
+          renderAll();
+        }
+      } else {
+        const box = state.caixinhas.find((c) => c.id === selectedId);
+        if (!box) return;
+        const updatedBalance = Math.max(0, box.balance + (op === "deposit" ? amount : -amount));
+        if (state.firebaseReady && state.fbUser) {
+          await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "couple_caixinhas", selectedId), { balance: updatedBalance });
+        } else {
+          box.balance = updatedBalance;
+          renderAll();
+        }
+      }
+      closeModal("caixinha-modal");
+      showToast(op === "deposit" ? "Valor guardado na caixinha!" : "Resgate registrado!", "success");
+    };
+
+    // -------------------------------------------------------------------------
+    // 8. RENDERIZAÇÃO COMPLETA DA INTERFACE E ANÁLISE INTELIGENTE
+    // -------------------------------------------------------------------------
+    function renderAll() {
+      updateMonthLabel();
+      const currMk = getMonthKey(state.selectedYear, state.selectedMonth);
+      const monthEntries = state.entries.filter((e) => e.monthKey === currMk);
+
+      const incomes = monthEntries.filter((e) => e.type === "income");
+      const fixed = monthEntries.filter((e) => e.type === "fixed");
+      const daily = monthEntries.filter((e) => e.type === "daily");
+
+      const totalIncome = sumAmounts(incomes);
+      const totalFixed = sumAmounts(fixed);
+      const totalDaily = sumAmounts(daily);
+      const balance = totalIncome - totalFixed - totalDaily;
+      const totalCaixinhas = state.caixinhas.reduce((acc, c) => acc + (Number(c.balance) || 0), 0);
+
+      // KPIs do Painel
+      document.getElementById("kpi-income").textContent = formatBRL(totalIncome);
+      document.getElementById("kpi-fixed").textContent = formatBRL(totalFixed);
+      const paidCount = fixed.filter((f) => f.paid).length;
+      document.getElementById("kpi-fixed-status").textContent = `${paidCount} de ${fixed.length} pagas`;
+
+      document.getElementById("kpi-daily").textContent = formatBRL(totalDaily);
+      const debitTotal = sumAmounts(daily.filter((d) => d.paymentMethod !== "Cartão de Crédito"));
+      const creditTotal = sumAmounts(daily.filter((d) => d.paymentMethod === "Cartão de Crédito"));
+      document.getElementById("kpi-daily-split").textContent = `Pix: ${formatBRL(debitTotal)} • Créd: ${formatBRL(creditTotal)}`;
+
+      const balEl = document.getElementById("kpi-balance");
+      balEl.textContent = formatBRL(balance);
+      document.getElementById("kpi-caixinhas").textContent = `Caixinhas: ${formatBRL(totalCaixinhas)}`;
+
+      // Comprometimento da renda
+      const commitPct = totalIncome > 0 ? Math.round(((totalFixed + totalDaily) / totalIncome) * 100) : 0;
+      const badgeEl = document.getElementById("income-commitment-badge");
+      badgeEl.textContent = `${commitPct}% da renda`;
+      badgeEl.className = commitPct > 85 ? "text-rose-500 font-extrabold" : "text-emerald-600 dark:text-emerald-400 font-extrabold";
+
+      renderSmartInsights(monthEntries, totalIncome, totalFixed, totalDaily);
+      renderPersonBreakdown(monthEntries);
+      renderFixedList(fixed);
+      renderDailyList(daily);
+      renderIncomeAndCaixinhas(incomes);
+
+      if (state.activeTab === "dashboard") {
+        renderCharts();
+      }
+    }
+
+    // Detector de Padrões & Dicas de Economia
+    function renderSmartInsights(monthEntries, totalIncome, totalFixed, totalDaily) {
+      const container = document.getElementById("smart-insights-container");
+      const insights = [];
+
+      // Compara categorias do mês atual com a média dos outros meses
+      const currMk = getMonthKey(state.selectedYear, state.selectedMonth);
+      const otherEntries = state.entries.filter((e) => e.monthKey !== currMk && e.type !== "income");
+      const otherMonthsSet = new Set(otherEntries.map((e) => e.monthKey));
+      const numOtherMonths = otherMonthsSet.size || 1;
+
+      const currByCat = {};
+      monthEntries.filter((e) => e.type !== "income").forEach((e) => {
+        currByCat[e.category] = (currByCat[e.category] || 0) + e.amount;
+      });
+
+      const avgByCat = {};
+      otherEntries.forEach((e) => {
+        avgByCat[e.category] = (avgByCat[e.category] || 0) + e.amount / numOtherMonths;
+      });
+
+      // 1. Alerta de categoria fora do padrão (>15% acima da média)
+      Object.keys(currByCat).forEach((cat) => {
+        const currVal = currByCat[cat];
+        const avgVal = avgByCat[cat];
+        if (avgVal && currVal > avgVal * 1.15 && (currVal - avgVal) > 30) {
+          const pctIncrease = Math.round(((currVal - avgVal) / avgVal) * 100);
+          insights.push({
+            type: "alert",
+            icon: "fa-triangle-exclamation",
+            title: `${cat} saiu do padrão (+${pctIncrease}%)`,
+            desc: `Vocês gastaram ${formatBRL(currVal)} este mês contra a média de ${formatBRL(avgVal)}. Vale ficar de olho nos próximos dias!`
+          });
+        }
+      });
+
+      // 2. Oportunidade de economia nas variáveis (ex: Shopee, Lanches, Lazer)
+      const reducibleCats = ["Shopee / Shein / Online", "Lanche / Delivery", "Roupas & Cosméticos", "Lazer, Cinema & Presentes"];
+      const reducibleSum = monthEntries
+        .filter((e) => reducibleCats.includes(e.category))
+        .reduce((acc, e) => acc + e.amount, 0);
+
+      if (reducibleSum > 100) {
+        const monthlySave = reducibleSum * 0.20;
+        const yearlySave = monthlySave * 12;
+        insights.push({
+          type: "save",
+          icon: "fa-piggy-bank",
+          title: `Potencial de economia: ${formatBRL(yearlySave)}/ano`,
+          desc: `Reduzindo 20% em compras online, lanches e lazer (${formatBRL(reducibleSum)} este mês), sobram ${formatBRL(monthlySave)}/mês direto para a Caixinha Nós.`
+        });
+      }
+
+      // 3. Alívio futuro em parcelamentos prestes a acabar
+      const endingSoon = monthEntries.filter((e) => {
+        if (e.type !== "fixed" || !e.installment) return false;
+        const match = e.installment.match(/(\d+)\s*\/\s*(\d+)/);
+        if (!match) return false;
+        const curr = parseInt(match[1], 10);
+        const total = parseInt(match[2], 10);
+        return total > curr && (total - curr) <= 4;
+      });
+
+      endingSoon.forEach((item) => {
+        const match = item.installment.match(/(\d+)\s*\/\s*(\d+)/);
+        const rem = parseInt(match[2], 10) - parseInt(match[1], 10);
+        insights.push({
+          type: "good",
+          icon: "fa-calendar-check",
+          title: `Alívio em breve: ${item.title}`,
+          desc: `Faltam apenas ${rem} parcela(s) (${item.installment}). Quando acabar, vocês ganham +${formatBRL(item.amount)} livres todo mês!`
+        });
+      });
+
+      // Fallback positivo se tudo estiver sob controle
+      if (insights.length === 0) {
+        insights.push({
+          type: "good",
+          icon: "fa-circle-check",
+          title: "Tudo dentro do padrão do casal!",
+          desc: "Nenhuma categoria ultrapassou a média dos meses anteriores. Continuem registrando cada gasto para manter o controle."
+        });
+      }
+
+      container.innerHTML = insights.slice(0, 4).map((ins) => {
+        const styles = {
+          alert: "bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200 icon:text-rose-600",
+          save: "bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/60 text-emerald-900 dark:text-emerald-200 icon:text-emerald-600",
+          good: "bg-sky-50/80 dark:bg-sky-950/30 border-sky-200 dark:border-sky-900/60 text-sky-900 dark:text-sky-200 icon:text-sky-600"
+        }[ins.type];
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${styles} flex items-start gap-3">
+            <div class="mt-0.5 text-base shrink-0">
+              <i class="fa-solid ${ins.icon}"></i>
+            </div>
+            <div>
+              <p class="font-bold text-xs sm:text-sm">${ins.title}</p>
+              <p class="text-[11px] sm:text-xs opacity-85 mt-0.5 leading-relaxed">${ins.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPersonBreakdown(monthEntries) {
+      const container = document.getElementById("person-breakdown-container");
+      const people = ["João", "Letícia"];
+      container.innerHTML = people.map((p) => {
+        const pIncome = sumAmounts(monthEntries.filter((e) => e.type === "income" && e.person === p));
+        const pSpent = sumAmounts(monthEntries.filter((e) => e.type !== "income" && e.person === p));
+        const avatarHtml = getPersonAvatarHTML(p, "w-10 h-10 text-sm");
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              ${avatarHtml}
+              <div>
+                <p class="font-bold text-sm text-slate-900 dark:text-white">${p}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Entradas: ${formatBRL(pIncome)}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-slate-400">Lançou em gastos</p>
+              <p class="font-extrabold text-sm text-slate-800 dark:text-slate-200">${formatBRL(pSpent)}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFixedList(fixedItems) {
+      const total = sumAmounts(fixedItems);
+      const paidTotal = sumAmounts(fixedItems.filter((f) => f.paid));
+      const pct = total > 0 ? Math.round((paidTotal / total) * 100) : 0;
+
+      document.getElementById("fixed-progress-text").textContent = `${formatBRL(paidTotal)} pagos de ${formatBRL(total)} (${pct}%)`;
+      document.getElementById("fixed-progress-bar").style.width = `${pct}%`;
+
+      const container = document.getElementById("fixed-list-container");
+      if (fixedItems.length === 0) {
+        container.innerHTML = emptyStateHTML("Nenhuma conta fixa cadastrada neste mês.", "Clique em 'Nova Conta Fixa' ou 'Repetir do mês anterior'.");
+        return;
+      }
+
+      // Ordena por dia de vencimento
+      const sorted = [...fixedItems].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      container.innerHTML = sorted.map((item) => {
+        const dayStr = item.date ? item.date.slice(8, 10) : "--";
+        return `
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border ${item.paid ? "border-emerald-200/80 dark:border-emerald-900/50 opacity-85" : "border-slate-200/80 dark:border-slate-800"} shadow-sm flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <button onclick="toggleFixedPaid('${item.id}')" title="Marcar como Pago/Pendente"
+                class="w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0 transition ${item.paid ? "bg-emerald-600 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-400 hover:border-emerald-500 border border-slate-200 dark:border-slate-700"}">
+                <i class="fa-solid ${item.paid ? "fa-check" : "fa-clock"}"></i>
+              </button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="font-bold text-sm text-slate-900 dark:text-white truncate ${item.paid ? "line-through text-slate-400" : ""}">${item.title}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 shrink-0">
+                    ${item.installment || "Fixo"}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Venc. dia ${dayStr} • ${item.category} • <strong>${item.person}</strong>
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <p class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">${formatBRL(item.amount)}</p>
+                <span class="text-[10px] font-bold ${item.paid ? "text-emerald-600" : "text-amber-500"}">${item.paid ? "Pago" : "Pendente"}</span>
+              </div>
+              <button onclick="editEntryById('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-emerald-600 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+              <button onclick="deleteEntry('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.setDailyFilter = function(filter) {
+      state.dailyFilter = filter;
+      document.querySelectorAll(".daily-filter-btn").forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? "daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition"
+          : "daily-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition";
+      });
+      renderAll();
+    };
+
+    function renderDailyList(dailyItems) {
+      const debitSum = sumAmounts(dailyItems.filter((d) => d.paymentMethod !== "Cartão de Crédito"));
+      const creditSum = sumAmounts(dailyItems.filter((d) => d.paymentMethod === "Cartão de Crédito"));
+      document.getElementById("daily-debit-total").textContent = formatBRL(debitSum);
+      document.getElementById("daily-credit-total").textContent = formatBRL(creditSum);
+
+      let filtered = dailyItems;
+      if (state.dailyFilter === "Débito / Pix" || state.dailyFilter === "Cartão de Crédito") {
+        filtered = dailyItems.filter((d) => d.paymentMethod === state.dailyFilter);
+      } else if (state.dailyFilter === "João" || state.dailyFilter === "Letícia") {
+        filtered = dailyItems.filter((d) => d.person === state.dailyFilter);
+      }
+
+      const container = document.getElementById("daily-list-container");
+      if (filtered.length === 0) {
+        container.innerHTML = emptyStateHTML("Nenhum gasto encontrado neste filtro.", "Toque no botão '+' para registrar um gasto rapidinho.");
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      container.innerHTML = sorted.map((item) => {
+        const catObj = CATEGORIES_CONFIG.daily.find((c) => c.name === item.category) || { icon: "fa-bag-shopping", color: "#10b981" };
+        const isCredit = item.paymentMethod === "Cartão de Crédito";
+        const dateFormatted = item.date ? item.date.split("-").reverse().slice(0, 2).join("/") : "";
+        const miniPersonAvatar = getPersonAvatarHTML(item.person, "w-4 h-4 text-[9px]");
+
+        return `
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white text-sm shrink-0" style="background-color: ${catObj.color}">
+                <i class="fa-solid ${catObj.icon}"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-900 dark:text-white truncate">${item.title}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>${dateFormatted}</span>
+                  <span>•</span>
+                  <span>${item.category}</span>
+                  <span>•</span>
+                  <span class="inline-flex items-center gap-1 font-bold ${item.person === "Letícia" ? "text-rose-500" : "text-emerald-600"}">
+                    ${miniPersonAvatar}
+                    <span>${item.person}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <p class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">${formatBRL(item.amount)}</p>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${isCredit ? "bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300" : "bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300"}">
+                  ${isCredit ? "Crédito" : "Débito/Pix"}
+                </span>
+              </div>
+              <button onclick="editEntryById('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-emerald-600">
+                <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+              <button onclick="deleteEntry('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderIncomeAndCaixinhas(incomeItems) {
+      // Caixinhas
+      const grid = document.getElementById("caixinhas-grid");
+      grid.innerHTML = state.caixinhas.map((box) => {
+        const pct = box.goal > 0 ? Math.min(100, Math.round((box.balance / box.goal) * 100)) : 0;
+        return `
+          <div class="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid ${box.icon || "fa-piggy-bank"} text-emerald-300"></i>
+                <h4 class="font-bold text-sm text-white">${box.name}</h4>
+              </div>
+              <button onclick="openCaixinhaModal('${box.id}')" class="px-2.5 py-1 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-200 text-[11px] font-bold transition">
+                + Movimentar
+              </button>
+            </div>
+            <p class="text-xl font-extrabold text-white my-1">${formatBRL(box.balance)}</p>
+            <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden my-1.5">
+              <div class="h-full bg-emerald-400 rounded-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-emerald-200/80">
+              <span>${pct}% concluído</span>
+              <span>Meta: ${formatBRL(box.goal)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Lista de Ganhos
+      const list = document.getElementById("income-list-container");
+      if (incomeItems.length === 0) {
+        list.innerHTML = emptyStateHTML("Nenhum ganho lançado neste mês.", "Adicione salários, bolsas ou rendas extras.");
+        return;
+      }
+
+      list.innerHTML = incomeItems.map((item) => {
+        const dateFormatted = item.date ? item.date.split("-").reverse().slice(0, 2).join("/") : "";
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-base shrink-0">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-900 dark:text-white truncate">${item.title}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">${dateFormatted} • ${item.category} • <strong>${item.person}</strong></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold text-sm sm:text-base text-emerald-600 dark:text-emerald-400">+ ${formatBRL(item.amount)}</span>
+              <button onclick="editEntryById('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-emerald-600"><i class="fa-solid fa-pen text-xs"></i></button>
+              <button onclick="deleteEntry('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. GRÁFICOS INTERATIVOS (CHART.JS)
+    // -------------------------------------------------------------------------
+    function renderCharts() {
+      const currMk = getMonthKey(state.selectedYear, state.selectedMonth);
+      const expenses = state.entries.filter((e) => e.monthKey === currMk && e.type !== "income");
+
+      // Agrupa por categoria
+      const catTotals = {};
+      expenses.forEach((e) => {
+        catTotals[e.category] = (catTotals[e.category] || 0) + e.amount;
+      });
+
+      const labels = Object.keys(catTotals);
+      const values = Object.values(catTotals);
+      const palette = [
+        "#059669", "#4f46e5", "#f59e0b", "#ec4899", "#0284c7",
+        "#8b5cf6", "#f97316", "#14b8a6", "#e11d48", "#64748b"
+      ];
+
+      // 1. Rosca por Categoria
+      const ctxCat = document.getElementById("categoryChart").getContext("2d");
+      if (categoryChartInstance) categoryChartInstance.destroy();
+
+      categoryChartInstance = new Chart(ctxCat, {
+        type: "doughnut",
+        data: {
+          labels: labels.length ? labels : ["Sem gastos"],
+          datasets: [{
+            data: values.length ? values : [1],
+            backgroundColor: values.length ? palette : ["#e2e8f0"],
+            borderWidth: 0,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "68%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ${formatBRL(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+
+      // Legenda customizada
+      const totalExp = values.reduce((a, b) => a + b, 0);
+      document.getElementById("category-legend-list").innerHTML = labels.map((lbl, i) => {
+        const pct = totalExp > 0 ? Math.round((values[i] / totalExp) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between p-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="flex items-center gap-1.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${palette[i % palette.length]}"></span>
+              <span class="truncate text-slate-600 dark:text-slate-300">${lbl}</span>
+            </div>
+            <span class="font-bold text-slate-900 dark:text-white ml-1">${pct}%</span>
+          </div>
+        `;
+      }).join("");
+
+      // 2. Barras Comparativo dos Últimos 4 Meses
+      const monthsLabels = [];
+      const incomeSeries = [];
+      const fixedSeries = [];
+      const dailySeries = [];
+
+      for (let i = 3; i >= 0; i--) {
+        const d = new Date(state.selectedYear, state.selectedMonth - i, 1);
+        const mk = getMonthKey(d.getFullYear(), d.getMonth());
+        monthsLabels.push(d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase());
+
+        const mItems = state.entries.filter((e) => e.monthKey === mk);
+        incomeSeries.push(sumAmounts(mItems.filter((e) => e.type === "income")));
+        fixedSeries.push(sumAmounts(mItems.filter((e) => e.type === "fixed")));
+        dailySeries.push(sumAmounts(mItems.filter((e) => e.type === "daily")));
+      }
+
+      const ctxTrend = document.getElementById("monthlyTrendChart").getContext("2d");
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(ctxTrend, {
+        type: "bar",
+        data: {
+          labels: monthsLabels,
+          datasets: [
+            { label: "Ganhos", data: incomeSeries, backgroundColor: "#10b981", borderRadius: 6 },
+            { label: "Contas Casa", data: fixedSeries, backgroundColor: "#6366f1", borderRadius: 6 },
+            { label: "Dia a Dia", data: dailySeries, backgroundColor: "#f59e0b", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formatBRL(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, ticks: { callback: (v) => "R$ " + v } }
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. EXPORTAÇÃO CSV, MODAIS, TEMA & UTILITÁRIOS
+    // -------------------------------------------------------------------------
+    window.exportMonthCSV = function() {
+      const currMk = getMonthKey(state.selectedYear, state.selectedMonth);
+      const rows = state.entries.filter((e) => e.monthKey === currMk);
+      if (rows.length === 0) {
+        showToast("Sem dados neste mês para exportar.", "error");
+        return;
+      }
+
+      const header = ["Data", "Tipo", "Descricao", "Categoria", "Responsavel", "Pagamento", "Valor"];
+      const csvLines = [header.join(";")];
+      rows.forEach((r) => {
+        const tipo = r.type === "income" ? "Ganho" : r.type === "fixed" ? "Conta Fixa" : "Dia a Dia";
+        csvLines.push([
+          r.date,
+          tipo,
+          `"${r.title.replace(/"/g, '""')}"`,
+          `"${r.category}"`,
+          r.person,
+          r.paymentMethod || (r.paid ? "Pago" : "Pendente"),
+          String(r.amount).replace(".", ",")
+        ].join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Nosso_Lar_Financas_${currMk}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Planilha CSV baixada!", "success");
+    };
+
+    window.openInstallModal = () => {
+      const m = document.getElementById("install-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.openSettingsModal = () => {
+      const m = document.getElementById("settings-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    };
+
+    window.closeModal = (id) => {
+      const m = document.getElementById(id);
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    };
+
+    window.toggleDarkMode = () => {
+      document.documentElement.classList.toggle("dark");
+      if (state.activeTab === "dashboard") renderCharts();
+    };
+
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function sumAmounts(arr) {
+      return arr.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    function emptyStateHTML(title, subtitle) {
+      return `
+        <div class="text-center py-10 px-4 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center text-lg">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <p class="font-bold text-sm text-slate-700 dark:text-slate-200">${title}</p>
+          <p class="text-xs text-slate-400 mt-1">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const bg = type === "error" ? "bg-rose-600" : type === "success" ? "bg-emerald-600" : "bg-slate-800";
+      el.className = `${bg} text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl animate-slide-up flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid ${type === "error" ? "fa-circle-exclamation" : "fa-circle-check"}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // Inicialização ao carregar
+    window.addEventListener("DOMContentLoaded", () => {
+      initFirebase();
+      switchTab("dashboard");
+
+      // Mantém sessão aberta na mesma aba se recarregar
+      if (sessionStorage.getItem("nosso_lar_unlocked") === "1") {
+        const savedProfile = sessionStorage.getItem("nosso_lar_profile") || "João";
+        selectProfile(savedProfile);
+        state.isUnlocked = true;
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("main-app").classList.remove("hidden");
+        updateProfileUI();
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>
