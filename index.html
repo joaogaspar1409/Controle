@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nosso Lar" />
+  <title>Nosso Lar • Finanças de João & Letícia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f4f7f6;
+      --bg-card: #ffffff;
+      --bg-soft: #eef3f2;
+      --text-main: #132220;
+      --text-muted: #5b6e6a;
+      --primary: #0f766e;
+      --primary-dark: #0b5751;
+      --primary-light: #e6f4f1;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --border: #dce5e3;
+      --shadow: 0 8px 24px rgba(19, 34, 32, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Lock / Couple Entry Screen */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(155deg, #0b3d39 0%, #0f766e 55%, #16a394 100%);
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .couple-hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .couple-hero img.couple-photo-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      z-index: 0;
+    }
+
+    .couple-hero .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 61, 57, 0.15) 0%, rgba(10, 31, 29, 0.82) 100%);
+      z-index: 1;
+    }
+
+    .couple-hero .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .couple-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .couple-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .couple-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .photo-chip-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .partner-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .partner-btn {
+      border: 2px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .partner-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.14);
+    }
+
+    .avatar-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.24);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover { background: var(--bg-soft); }
+
+    .btn-danger {
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--danger-light);
+      color: var(--danger);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 247, 246, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-group h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-group small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .banner-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(125deg, #0b3d39 0%, #0f766e 65%, #149184 100%);
+      color: #fff;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .banner-card img.banner-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      z-index: 0;
+    }
+
+    .banner-card .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(10, 31, 29, 0.84) 0%, rgba(10, 31, 29, 0.56) 60%, rgba(10, 31, 29, 0.35) 100%);
+      z-index: 1;
+    }
+
+    .banner-top, .banner-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .month-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .month-pill input[type="month"] {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 0;
+      width: auto;
+      font-size: 13px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .tag.paid {
+      background: var(--success-light);
+      border-color: transparent;
+      color: var(--success);
+    }
+
+    .tag.pending {
+      background: var(--accent-light);
+      border-color: transparent;
+      color: var(--accent);
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .amount {
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .amount.expense { color: var(--danger); }
+    .amount.income { color: var(--success); }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .alert-warn {
+      background: var(--accent-light);
+      color: #78350f;
+      border-left: 4px solid var(--accent);
+    }
+
+    .alert-good {
+      background: var(--success-light);
+      color: #14532d;
+      border-left: 4px solid var(--success);
+    }
+
+    .cat-bar-row {
+      margin-bottom: 12px;
+    }
+
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-btn span.icon { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 20, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .photo-preview-box {
+      width: 100%;
+      height: 170px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--border);
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #132220;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE ENTRADA DO CASAL -->
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="couple-hero">
+        <img id="lockCouplePhoto" class="couple-photo-bg hidden" alt="Foto de João e Letícia" />
+        <button type="button" class="photo-chip-btn" onclick="openPhotoModal('couple')">
+          📸 Foto do casal
+        </button>
+        <div class="hero-scrim"></div>
+        <div class="hero-content">
+          <div class="couple-badge">🏡 Espaço Privado do Casal</div>
+          <h2 id="lockCoupleTitle" class="couple-title">João &amp; Letícia</h2>
+          <p id="lockCouplePhrase" class="couple-subtitle">Nosso controle financeiro da casa, sem complicação.</p>
+        </div>
+      </div>
+
+      <label>Quem está acessando agora?</label>
+      <div class="partner-picker">
+        <button type="button" id="pickJoao" class="partner-btn active" onclick="selectPartner('João')">
+          <div class="avatar-circle" id="lockAvatarJoao">JV</div>
+          <div>
+            <div style="font-weight:800;font-size:14px;">João</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Noivo</div>
+          </div>
+        </button>
+        <button type="button" id="pickLeticia" class="partner-btn" onclick="selectPartner('Letícia')">
+          <div class="avatar-circle" id="lockAvatarLeticia" style="background:#b45309;">LR</div>
+          <div>
+            <div style="font-weight:800;font-size:14px;">Letícia</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Noiva</div>
+          </div>
+        </button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label for="pinInput">Código Secreto da Casa</label>
+        <input type="password" id="pinInput" placeholder="Digite o código da casa (padrão: 2026)" value="2026" />
+        <div id="lockError" style="color:var(--danger);font-size:12px;margin-top:6px;font-weight:600;" class="hidden">
+          Código incorreto. Tente novamente.
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="unlockApp()">
+        Entrar no Nosso Lar →
+      </button>
+    </div>
+  </section>
+
+  <!-- APLICATIVO PRINCIPAL -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="avatar-circle" id="headerUserAvatar">JV</div>
+          <div>
+            <h1 id="headerCoupleTitle">Nosso Lar • João &amp; Letícia</h1>
+            <small id="headerLoggedInfo">Conectado como João</small>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn-secondary" onclick="openPhotoModal('couple')">📸 Foto</button>
+          <button type="button" class="btn-secondary" onclick="openInstallModal()">📲 App</button>
+          <button type="button" class="btn-secondary" onclick="lockApp()">🔒</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- BANNER COM FOTO DO CASAL E SELETOR DE MÊS -->
+      <div class="banner-card">
+        <img id="bannerCouplePhoto" class="banner-photo hidden" alt="Foto do casal" />
+        <div class="banner-overlay"></div>
+        <div class="banner-top">
+          <div class="month-pill">
+            <span>📅 Mês:</span>
+            <input type="month" id="monthPicker" onchange="renderAll()" />
+          </div>
+          <button type="button" class="photo-chip-btn" style="position:static;" onclick="openPhotoModal('couple')">
+            📸 Personalizar Foto
+          </button>
+        </div>
+        <div class="banner-bottom">
+          <div>
+            <div id="bannerTitle" style="font-size:19px;font-weight:800;">João &amp; Letícia • Casa &amp; Vida</div>
+            <div id="bannerPhrase" style="font-size:13px;opacity:0.92;">Acompanhando contas fixas, rotina e ganhos juntos.</div>
+          </div>
+          <div id="bannerBalanceBadge" class="couple-badge" style="margin:0;font-size:13px;">
+            Saldo do mês: R$ 0,00
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIS GERAIS -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Ganhos no Mês</div>
+          <div id="kpiIncome" class="kpi-value" style="color:var(--success);">R$ 0,00</div>
+          <div id="kpiIncomeSub" class="kpi-sub">Entradas registradas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Contas da Casa (Fixos)</div>
+          <div id="kpiFixed" class="kpi-value" style="color:var(--primary-dark);">R$ 0,00</div>
+          <div id="kpiFixedSub" class="kpi-sub">Fixos e parcelamentos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gastos do Dia a Dia</div>
+          <div id="kpiDaily" class="kpi-value" style="color:var(--danger);">R$ 0,00</div>
+          <div id="kpiDailySub" class="kpi-sub">Rotina, mercado, cartão e Pix</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sobra / Saldo Livre</div>
+          <div id="kpiBalance" class="kpi-value">R$ 0,00</div>
+          <div id="kpiBalanceSub" class="kpi-sub">Ganhos menos gastos</div>
+        </div>
+      </div>
+
+      <!-- ABA 1: PAINEL & RAIO-X -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔎 Raio-X, O que Saiu do Padrão e Onde Economizar</h2>
+          </div>
+          <div id="insightsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📊 Gastos por Categoria no Mês</h2>
+          </div>
+          <div id="categoryBarsContainer"></div>
+        </div>
+      </section>
+
+      <!-- ABA 2: CONTAS DA CASA (FIXOS) -->
+      <section id="tab-fixed" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🏠 Nova Conta Fixa ou Parcelamento</h2>
+            <button type="button" class="btn-secondary" onclick="copyPreviousMonthFixed()">
+              ↺ Repetir fixos do mês anterior
+            </button>
+          </div>
+          <form onsubmit="addFixedExpense(event)">
+            <div class="form-grid">
+              <div>
+                <label>Descrição da conta</label>
+                <input type="text" id="fixedDesc" placeholder="Ex: Aluguel, Internet, Seguro..." required />
+              </div>
+              <div>
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" min="0" id="fixedAmount" placeholder="0,00" required />
+              </div>
+              <div>
+                <label>Categoria</label>
+                <select id="fixedCategory">
+                  <option value="Moradia">Moradia</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Transporte / Carro">Transporte / Carro</option>
+                  <option value="Contas & Internet">Contas &amp; Internet</option>
+                  <option value="Casa & Móveis">Casa &amp; Móveis</option>
+                  <option value="Assinaturas">Assinaturas</option>
+                </select>
+              </div>
+              <div>
+                <label>Parcela (opcional)</label>
+                <input type="text" id="fixedInstallment" placeholder="Ex: 3/10 ou Fixo" />
+              </div>
+              <div>
+                <label>Quem cadastrou</label>
+                <select id="fixedWho">
+                  <option value="João">João</option>
+                  <option value="Letícia">Letícia</option>
+                  <option value="Ambos">Ambos</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">+ Adicionar Conta da Casa</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📋 Contas Fixas do Mês</h2>
+          </div>
+          <div id="fixedListContainer"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: GASTOS DO DIA A DIA -->
+      <section id="tab-daily" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🛒 Novo Gasto do Dia a Dia</h2>
+          </div>
+          <form onsubmit="addDailyExpense(event)">
+            <div class="form-grid">
+              <div>
+                <label>O que foi comprado / gasto?</label>
+                <input type="text" id="dailyDesc" placeholder="Ex: Mercado, Lanche, Gasolina, Shopee..." required />
+              </div>
+              <div>
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" min="0" id="dailyAmount" placeholder="0,00" required />
+              </div>
+              <div>
+                <label>Categoria</label>
+                <select id="dailyCategory">
+                  <option value="Mercado & Comida">Mercado &amp; Comida</option>
+                  <option value="Lanche & Delivery">Lanche &amp; Delivery</option>
+                  <option value="Gasolina & Pedágio">Gasolina &amp; Pedágio</option>
+                  <option value="Compras (Shopee/Shein/Lojas)">Compras (Shopee/Shein/Lojas)</option>
+                  <option value="Pets (Maya & Dálmata)">Pets (Maya &amp; Dálmata)</option>
+                  <option value="Farmácia & Saúde">Farmácia &amp; Saúde</option>
+                  <option value="Lazer & Passeios">Lazer &amp; Passeios</option>
+                </select>
+              </div>
+              <div>
+                <label>Forma de pagamento</label>
+                <select id="dailyMethod">
+                  <option value="Pix / Débito">Pix / Débito</option>
+                  <option value="Cartão de Crédito">Cartão de Crédito</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                </select>
+              </div>
+              <div>
+                <label>Quem gastou</label>
+                <select id="dailyWho">
+                  <option value="João">João</option>
+                  <option value="Letícia">Letícia</option>
+                  <option value="Ambos">Ambos</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">+ Registrar Gasto do Dia</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🧾 Lançamentos do Dia a Dia</h2>
+          </div>
+          <div id="dailyListContainer"></div>
+        </div>
+      </section>
+
+      <!-- ABA 4: GANHOS & CAIXINHAS -->
+      <section id="tab-income" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💰 Novo Ganho / Entrada</h2>
+          </div>
+          <form onsubmit="addIncome(event)">
+            <div class="form-grid">
+              <div>
+                <label>Fonte do ganho</label>
+                <input type="text" id="incomeDesc" placeholder="Ex: Salário, Bolsa/Projeto, Aula, Renda extra..." required />
+              </div>
+              <div>
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" min="0" id="incomeAmount" placeholder="0,00" required />
+              </div>
+              <div>
+                <label>De quem é o ganho</label>
+                <select id="incomeWho">
+                  <option value="João">João</option>
+                  <option value="Letícia">Letícia</option>
+                  <option value="Conjunto">Conjunto</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">+ Registrar Ganho</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💵 Ganhos do Mês</h2>
+          </div>
+          <div id="incomeListContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🐷 Caixinhas &amp; Reserva do Casal</h2>
+          </div>
+          <div id="piggyBanksContainer"></div>
+        </div>
+      </section>
+
+      <!-- ABA 5: AJUSTES & FOTOS -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📸 Fotos &amp; Identidade do Casal</h2>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" class="btn-secondary" onclick="openPhotoModal('couple')">Alterar Foto do Casal</button>
+            <button type="button" class="btn-secondary" onclick="openPhotoModal('Joao')">Foto de Perfil: João</button>
+            <button type="button" class="btn-secondary" onclick="openPhotoModal('Leticia')">Foto de Perfil: Letícia</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label>Título do Casal</label>
+              <input type="text" id="cfgCoupleTitle" onchange="saveCoupleMeta()" />
+            </div>
+            <div>
+              <label>Frase / Data especial</label>
+              <input type="text" id="cfgCouplePhrase" onchange="saveCoupleMeta()" />
+            </div>
+            <div>
+              <label>Código Secreto da Casa</label>
+              <input type="text" id="cfgPinCode" onchange="savePinCode()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💾 Backup &amp; Dados</h2>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" onclick="exportBackupJson()">⬇️ Baixar Backup JSON</button>
+            <button type="button" class="btn-secondary" onclick="restoreSampleData()">↺ Carregar Dados Iniciais</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BARRA INFERIOR -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <span class="icon">📊</span>
+        <span>Painel</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="fixed" onclick="switchTab('fixed')">
+        <span class="icon">🏠</span>
+        <span>Casa (Fixos)</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="daily" onclick="switchTab('daily')">
+        <span class="icon">🛒</span>
+        <span>Dia a Dia</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="income" onclick="switchTab('income')">
+        <span class="icon">💰</span>
+        <span>Ganhos</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <span class="icon">⚙️</span>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DE FOTO -->
+  <div id="photoModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="photoModalTitle" class="card-title">Personalizar Foto</h3>
+        <button type="button" class="btn-secondary" onclick="closePhotoModal()">✕</button>
+      </div>
+      <div class="photo-preview-box">
+        <img id="photoPreviewImg" class="hidden" alt="Prévia da foto" />
+        <span id="photoPreviewPlaceholder" style="color:var(--text-muted);font-size:13px;">Escolha uma foto da galeria</span>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="photoFileInput">Selecionar imagem do celular/computador</label>
+        <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoFileChange(event)" />
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;">
+        <button type="button" class="btn-danger" onclick="removeCurrentPhoto()">Remover foto</button>
+        <button type="button" class="btn-primary" style="width:auto;" onclick="savePhotoChoice()">Salvar Foto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COMO INSTALAR APP -->
+  <div id="installModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">📲 Instalar como App no Celular</h3>
+        <button type="button" class="btn-secondary" onclick="closeInstallModal()">✕</button>
+      </div>
+      <p style="font-size:13.5px;line-height:1.5;color:var(--text-muted);">
+        Depois de publicar este arquivo <strong>index.html</strong> no seu GitHub Pages, abra o link no celular de vocês dois:
+      </p>
+      <div class="alert-box alert-good">
+        <strong>Android (Chrome):</strong> Toque nos <strong>três pontinhos (⋮)</strong> → <strong>Adicionar à tela inicial</strong> → <strong>Instalar</strong>.
+      </div>
+      <div class="alert-box alert-warn">
+        <strong>iPhone (Safari):</strong> Toque no ícone de <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong>.
+      </div>
+      <button type="button" class="btn-primary" onclick="closeInstallModal()">Entendi</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'nosso_lar_financas_v2';
+
+    function getCurrentMonthStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getDefaultData() {
+      const m = getCurrentMonthStr();
+      return {
+        pin: '2026',
+        currentPartner: 'João',
+        coupleTitle: 'João & Letícia',
+        couplePhrase: 'Nosso controle financeiro da casa, sem complicação.',
+        photos: {
+          couple: '',
+          Joao: '',
+          Leticia: ''
+        },
+        fixed: [
+          { id: 'f1', month: m, desc: 'Aluguel da Casa', amount: 1300, category: 'Moradia', installment: 'Fixo', who: 'Ambos', paid: true },
+          { id: 'f2', month: m, desc: 'Plano de Saúde', amount: 698.11, category: 'Saúde', installment: 'Fixo', who: 'Ambos', paid: true },
+          { id: 'f3', month: m, desc: 'Seguro do Carro', amount: 296.21, category: 'Transporte / Carro', installment: 'Fixo', who: 'João', paid: false },
+          { id: 'f4', month: m, desc: 'Internet Fibra', amount: 99.90, category: 'Contas & Internet', installment: 'Fixo', who: 'Ambos', paid: true }
+        ],
+        daily: [
+          { id: 'd1', month: m, desc: 'Supermercado do mês', amount: 420, category: 'Mercado & Comida', method: 'Pix / Débito', who: 'Ambos', date: `${m}-03` },
+          { id: 'd2', month: m, desc: 'Gasolina e pedágio', amount: 260, category: 'Gasolina & Pedágio', method: 'Cartão de Crédito', who: 'João', date: `${m}-05` },
+          { id: 'd3', month: m, desc: 'Lanche e compras rápidas', amount: 145, category: 'Lanche & Delivery', method: 'Pix / Débito', who: 'Letícia', date: `${m}-06` }
+        ],
+        incomes: [
+          { id: 'i1', month: m, desc: 'Renda / Salário Principal', amount: 3800, who: 'João', date: `${m}-05` },
+          { id: 'i2', month: m, desc: 'Bolsas / Projetos / Renda', amount: 1640, who: 'Letícia', date: `${m}-05` }
+        ],
+        piggies: [
+          { id: 'p1', name: 'Caixinha Nós', saved: 792.51, goal: 3000 },
+          { id: 'p2', name: 'Reserva de Emergência', saved: 1350, goal: 6000 }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let editingPhotoTarget = 'couple';
+    let tempPhotoDataUrl = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultData(), ...parsed, photos: { ...getDefaultData().photos, ...(parsed.photos || {}) } };
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function selectPartner(name) {
+      state.currentPartner = name;
+      document.getElementById('pickJoao').classList.toggle('active', name === 'João');
+      document.getElementById('pickLeticia').classList.toggle('active', name === 'Letícia');
+      saveState();
+    }
+
+    function unlockApp() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (pin !== String(state.pin || '2026')) {
+        document.getElementById('lockError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('lockError').classList.add('hidden');
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      if (!document.getElementById('monthPicker').value) {
+        document.getElementById('monthPicker').value = getCurrentMonthStr();
+      }
+      renderAll();
+    }
+
+    function lockApp() {
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      renderPhotosAndTitles();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+    }
+
+    function renderPhotosAndTitles() {
+      const title = state.coupleTitle || 'João & Letícia';
+      const phrase = state.couplePhrase || 'Nosso controle financeiro da casa, sem complicação.';
+      document.getElementById('lockCoupleTitle').textContent = title;
+      document.getElementById('lockCouplePhrase').textContent = phrase;
+      document.getElementById('headerCoupleTitle').textContent = `Nosso Lar • ${title}`;
+      document.getElementById('bannerTitle').textContent = `${title} • Casa & Vida`;
+      document.getElementById('bannerPhrase').textContent = phrase;
+      document.getElementById('headerLoggedInfo').textContent = `Conectado como ${state.currentPartner}`;
+
+      document.getElementById('cfgCoupleTitle').value = title;
+      document.getElementById('cfgCouplePhrase').value = phrase;
+      document.getElementById('cfgPinCode').value = state.pin || '2026';
+
+      const applyImg = (imgId, src) => {
+        const img = document.getElementById(imgId);
+        if (!img) return;
+        if (src) {
+          img.src = src;
+          img.classList.remove('hidden');
+        } else {
+          img.removeAttribute('src');
+          img.classList.add('hidden');
+        }
+      };
+
+      applyImg('lockCouplePhoto', state.photos.couple);
+      applyImg('bannerCouplePhoto', state.photos.couple);
+
+      const renderAvatar = (containerId, initials, photoSrc) => {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        if (photoSrc) {
+          box.innerHTML = `<img src="${photoSrc}" alt="${initials}" />`;
+        } else {
+          box.textContent = initials;
+        }
+      };
+
+      renderAvatar('lockAvatarJoao', 'JV', state.photos.Joao);
+      renderAvatar('lockAvatarLeticia', 'LR', state.photos.Leticia);
+      const currentAvatarSrc = state.currentPartner === 'Letícia' ? state.photos.Leticia : state.photos.Joao;
+      const currentInitials = state.currentPartner === 'Letícia' ? 'LR' : 'JV';
+      renderAvatar('headerUserAvatar', currentInitials, currentAvatarSrc);
+    }
+
+    function openPhotoModal(target) {
+      editingPhotoTarget = target;
+      tempPhotoDataUrl = state.photos[target] || '';
+      const labels = {
+        couple: 'Foto do Casal (Banner e Entrada)',
+        Joao: 'Foto de Perfil — João',
+        Leticia: 'Foto de Perfil — Letícia'
+      };
+      document.getElementById('photoModalTitle').textContent = labels[target] || 'Personalizar Foto';
+      document.getElementById('photoFileInput').value = '';
+      updatePhotoPreview();
+      document.getElementById('photoModal').classList.remove('hidden');
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoModal').classList.add('hidden');
+    }
+
+    function updatePhotoPreview() {
+      const img = document.getElementById('photoPreviewImg');
+      const ph = document.getElementById('photoPreviewPlaceholder');
+      if (tempPhotoDataUrl) {
+        img.src = tempPhotoDataUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function handlePhotoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const image = new Image();
+        image.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxSide = 900;
+          let w = image.width;
+          let h = image.height;
+          if (w > h && w > maxSide) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else if (h >= w && h > maxSide) {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0, w, h);
+          tempPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          updatePhotoPreview();
+        };
+        image.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePhotoChoice() {
+      state.photos[editingPhotoTarget] = tempPhotoDataUrl;
+      saveState();
+      renderPhotosAndTitles();
+      closePhotoModal();
+      showToast('Foto atualizada com sucesso!');
+    }
+
+    function removeCurrentPhoto() {
+      tempPhotoDataUrl = '';
+      state.photos[editingPhotoTarget] = '';
+      saveState();
+      renderPhotosAndTitles();
+      updatePhotoPreview();
+      showToast('Foto removida.');
+    }
+
+    function saveCoupleMeta() {
+      state.coupleTitle = document.getElementById('cfgCoupleTitle').value.trim() || 'João & Letícia';
+      state.couplePhrase = document.getElementById('cfgCouplePhrase').value.trim() || 'Nosso controle financeiro da casa, sem complicação.';
+      saveState();
+      renderPhotosAndTitles();
+      showToast('Informações do casal salvas!');
+    }
+
+    function savePinCode() {
+      const code = document.getElementById('cfgPinCode').value.trim();
+      if (code.length >= 3) {
+        state.pin = code;
+        saveState();
+        showToast('Código secreto atualizado!');
+      }
+    }
+
+    function openInstallModal() {
+      document.getElementById('installModal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+    }
+
+    function addFixedExpense(e) {
+      e.preventDefault();
+      const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
+      const desc = document.getElementById('fixedDesc').value.trim();
+      const amount = parseFloat(document.getElementById('fixedAmount').value);
+      const category = document.getElementById('fixedCategory').value;
+      const installment = document.getElementById('fixedInstallment').value.trim() || 'Fixo';
+      const who = document.getElementById('fixedWho').value;
+      if (!desc || isNaN(amount)) return;
+
+      state.fixed.unshift({
+        id: 'f_' + Date.now(),
+        month,
+        desc,
+        amount,
+        category,
+        installment,
+        who,
+        paid: false
+      });
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast('Conta fixa adicionada!');
+    }
+
+    function toggleFixedPaid(id) {
+      const item = state.fixed.find(x => x.id === id);
+      if (item) {
+        item.paid = !item.paid;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function copyPreviousMonthFixed() {
+      const currentMonth = document.getElementById('monthPicker').value || getCurrentMonthStr();
+      const [y, m] = currentMonth.split('-').map(Number);
+      const prevDate = new Date(y, m - 2, 1);
+      const prevStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+      const prevItems = state.fixed.filter(x => x.month === prevStr);
+      if (!prevItems.length) {
+        showToast('Nenhuma conta fixa encontrada no mês anterior.');
+        return;
+      }
+      prevItems.forEach((item, idx) => {
+        state.fixed.unshift({
+          ...item,
+          id: `f_${Date.now()}_${idx}`,
+          month: currentMonth,
+          paid: false
+        });
+      });
+      saveState();
+      renderAll();
+      showToast(`${prevItems.length} conta(s) repetida(s) para ${currentMonth}!`);
+    }
+
+    function addDailyExpense(e) {
+      e.preventDefault();
+      const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
+      const desc = document.getElementById('dailyDesc').value.trim();
+      const amount = parseFloat(document.getElementById('dailyAmount').value);
+      const category = document.getElementById('dailyCategory').value;
+      const method = document.getElementById('dailyMethod').value;
+      const who = document.getElementById('dailyWho').value;
+      if (!desc || isNaN(amount)) return;
+
+      state.daily.unshift({
+        id: 'd_' + Date.now(),
+        month,
+        desc,
+        amount,
+        category,
+        method,
+        who,
+        date: `${month}-08`
+      });
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast('Gasto do dia registrado!');
+    }
+
+    function addIncome(e) {
+      e.preventDefault();
+      const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
+      const desc = document.getElementById('incomeDesc').value.trim();
+      const amount = parseFloat(document.getElementById('incomeAmount').value);
+      const who = document.getElementById('incomeWho').value;
+      if (!desc || isNaN(amount)) return;
+
+      state.incomes.unshift({
+        id: 'i_' + Date.now(),
+        month,
+        desc,
+        amount,
+        who,
+        date: `${month}-05`
+      });
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast('Ganho registrado!');
+    }
+
+    function deleteEntry(listName, id) {
+      state[listName] = state[listName].filter(item => item.id !== id);
+      saveState();
+      renderAll();
+      showToast('Item removido.');
+    }
+
+    function addPiggyDeposit(id) {
+      const valStr = prompt('Quanto vocês querem guardar nessa caixinha (R$)?');
+      if (!valStr) return;
+      const val = parseFloat(valStr.replace(',', '.'));
+      if (isNaN(val) || val <= 0) return;
+      const piggy = state.piggies.find(p => p.id === id);
+      if (piggy) {
+        piggy.saved = Number(piggy.saved || 0) + val;
+        saveState();
+        renderAll();
+        showToast(`Guardado ${formatBRL(val)} em ${piggy.name}!`);
+      }
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nosso-lar-backup-${getCurrentMonthStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado!');
+    }
+
+    function restoreSampleData() {
+      if (!confirm('Deseja restaurar os dados iniciais de exemplo?')) return;
+      state = getDefaultData();
+      saveState();
+      renderAll();
+      showToast('Dados iniciais carregados.');
+    }
+
+    function renderAll() {
+      renderPhotosAndTitles();
+      const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
+
+      const monthFixed = state.fixed.filter(x => x.month === month);
+      const monthDaily = state.daily.filter(x => x.month === month);
+      const monthIncomes = state.incomes.filter(x => x.month === month);
+
+      const totalFixed = monthFixed.reduce((acc, x) => acc + Number(x.amount || 0), 0);
+      const totalDaily = monthDaily.reduce((acc, x) => acc + Number(x.amount || 0), 0);
+      const totalIncome = monthIncomes.reduce((acc, x) => acc + Number(x.amount || 0), 0);
+      const balance = totalIncome - (totalFixed + totalDaily);
+
+      document.getElementById('kpiIncome').textContent = formatBRL(totalIncome);
+      document.getElementById('kpiFixed').textContent = formatBRL(totalFixed);
+      document.getElementById('kpiDaily').textContent = formatBRL(totalDaily);
+      document.getElementById('kpiBalance').textContent = formatBRL(balance);
+      document.getElementById('kpiBalance').style.color = balance >= 0 ? 'var(--success)' : 'var(--danger)';
+      document.getElementById('bannerBalanceBadge').textContent = `Saldo do mês: ${formatBRL(balance)}`;
+
+      // Lista de contas fixas
+      const fixedBox = document.getElementById('fixedListContainer');
+      if (!monthFixed.length) {
+        fixedBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhuma conta fixa cadastrada neste mês.</p>`;
+      } else {
+        fixedBox.innerHTML = monthFixed.map(item => `
+          <div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${item.desc}</div>
+              <div class="item-meta">
+                <span class="tag">${item.category}</span>
+                <span class="tag">${item.installment}</span>
+                <span>Por: ${item.who}</span>
+                <span class="tag ${item.paid ? 'paid' : 'pending'}">${item.paid ? 'Pago' : 'Pendente'}</span>
+              </div>
+            </div>
+            <div class="item-right">
+              <span class="amount expense">${formatBRL(item.amount)}</span>
+              <button type="button" class="btn-secondary" onclick="toggleFixedPaid('${item.id}')">
+                ${item.paid ? 'Desmarcar' : 'Marcar Pago'}
+              </button>
+              <button type="button" class="btn-danger" onclick="deleteEntry('fixed', '${item.id}')">Excluir</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Lista do dia a dia
+      const dailyBox = document.getElementById('dailyListContainer');
+      if (!monthDaily.length) {
+        dailyBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum gasto do dia a dia neste mês.</p>`;
+      } else {
+        dailyBox.innerHTML = monthDaily.map(item => `
+          <div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${item.desc}</div>
+              <div class="item-meta">
+                <span class="tag">${item.category}</span>
+                <span class="tag">${item.method}</span>
+                <span>Por: ${item.who}</span>
+              </div>
+            </div>
+            <div class="item-right">
+              <span class="amount expense">${formatBRL(item.amount)}</span>
+              <button type="button" class="btn-danger" onclick="deleteEntry('daily', '${item.id}')">Excluir</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Lista de ganhos
+      const incBox = document.getElementById('incomeListContainer');
+      if (!monthIncomes.length) {
+        incBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum ganho registrado neste mês.</p>`;
+      } else {
+        incBox.innerHTML = monthIncomes.map(item => `
+          <div class="list-item">
+            <div class="item-main">
+              <div class="item-title">${item.desc}</div>
+              <div class="item-meta">
+                <span class="tag paid">${item.who}</span>
+              </div>
+            </div>
+            <div class="item-right">
+              <span class="amount income">+ ${formatBRL(item.amount)}</span>
+              <button type="button" class="btn-danger" onclick="deleteEntry('incomes', '${item.id}')">Excluir</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Caixinhas
+      const pigBox = document.getElementById('piggyBanksContainer');
+      pigBox.innerHTML = state.piggies.map(p => {
+        const pct = Math.min(100, Math.round(((p.saved || 0) / (p.goal || 1)) * 100));
+        return `
+          <div class="cat-bar-row">
+            <div class="cat-bar-top">
+              <span>${p.name} (${formatBRL(p.saved)} / ${formatBRL(p.goal)})</span>
+              <button type="button" class="btn-secondary" style="padding:5px 10px;" onclick="addPiggyDeposit('${p.id}')">+ Guardar</button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Categorias e Raio-X
+      const catTotals = {};
+      [...monthFixed, ...monthDaily].forEach(item => {
+        catTotals[item.category] = (catTotals[item.category] || 0) + Number(item.amount || 0);
+      });
+      const totalAllExpenses = totalFixed + totalDaily;
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      const barsBox = document.getElementById('categoryBarsContainer');
+      if (!sortedCats.length) {
+        barsBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Sem gastos no mês selecionado.</p>`;
+      } else {
+        barsBox.innerHTML = sortedCats.map(([cat, val]) => {
+          const pct = totalAllExpenses > 0 ? Math.round((val / totalAllExpenses) * 100) : 0;
+          return `
+            <div class="cat-bar-row">
+              <div class="cat-bar-top">
+                <span>${cat}</span>
+                <span>${formatBRL(val)} (${pct}%)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Insights: o que saiu do padrão e onde economizar
+      const insightsBox = document.getElementById('insightsContainer');
+      const alerts = [];
+
+      const snackTotal = monthDaily
+        .filter(x => x.category.includes('Lanche') || x.category.includes('Compras'))
+        .reduce((acc, x) => acc + Number(x.amount || 0), 0);
+
+      if (snackTotal > 200) {
+        const potentialSaving = snackTotal * 0.25;
+        alerts.push(`<div class="alert-box alert-warn"><strong>Onde economizar:</strong> Lanches e compras avulsas somam <strong>${formatBRL(snackTotal)}</strong>. Reduzindo 25% já sobram <strong>${formatBRL(potentialSaving)}/mês</strong> (${formatBRL(potentialSaving * 12)}/ano) para a Caixinha Nós.</div>`);
+      }
+
+      if (sortedCats.length > 0) {
+        const [topCat, topVal] = sortedCats[0];
+        alerts.push(`<div class="alert-box alert-warn"><strong>Maior peso no mês:</strong> A categoria <strong>${topCat}</strong> concentra <strong>${formatBRL(topVal)}</strong> do orçamento. Vale revisar valores recorrentes ou compras parceladas desse grupo.</div>`);
+      }
+
+      if (balance >= 0) {
+        alerts.push(`<div class="alert-box alert-good"><strong>Ritmo positivo:</strong> Vocês têm <strong>${formatBRL(balance)}</strong> de saldo livre no mês. Uma boa parte pode ir direto para a Reserva de Emergência ou Caixinha Nós.</div>`);
+      } else {
+        alerts.push(`<div class="alert-box alert-warn"><strong>Atenção ao saldo:</strong> Os gastos passaram os ganhos em <strong>${formatBRL(Math.abs(balance))}</strong> neste mês. Priorize itens essenciais e segure compras extras no cartão.</div>`);
+      }
+
+      insightsBox.innerHTML = alerts.join('');
+    }
+
+    renderPhotosAndTitles();
+  </script>
+</body>
+</html>
