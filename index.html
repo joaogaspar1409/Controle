@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nosso Lar" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>Nosso Lar • Finanças de João & Letícia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -221,6 +224,27 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
+    }
+
+    .money-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .money-prefix {
+      position: absolute;
+      left: 13px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .money-input {
+      padding-left: 38px !important;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .btn-primary {
@@ -511,6 +535,12 @@
       color: var(--accent);
     }
 
+    .tag.program {
+      background: var(--primary-light);
+      border-color: transparent;
+      color: var(--primary-dark);
+    }
+
     .item-right {
       display: flex;
       align-items: center;
@@ -732,7 +762,7 @@
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn-secondary" onclick="openPhotoModal('couple')">📸 Foto</button>
-          <button type="button" class="btn-secondary" onclick="openInstallModal()">📲 App</button>
+          <button type="button" class="btn-secondary" id="installTopBtn" onclick="triggerPwaInstall()">📲 Instalar App</button>
           <button type="button" class="btn-secondary" onclick="lockApp()">🔒</button>
         </div>
       </div>
@@ -773,7 +803,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Contas da Casa (Fixos)</div>
           <div id="kpiFixed" class="kpi-value" style="color:var(--primary-dark);">R$ 0,00</div>
-          <div id="kpiFixedSub" class="kpi-sub">Fixos e parcelamentos</div>
+          <div id="kpiFixedSub" class="kpi-sub">Fixos e parcelas programadas</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Gastos do Dia a Dia</div>
@@ -804,24 +834,27 @@
         </div>
       </section>
 
-      <!-- ABA 2: CONTAS DA CASA (FIXOS) -->
+      <!-- ABA 2: CONTAS DA CASA (FIXOS & PROGRAMADOS) -->
       <section id="tab-fixed" class="tab-panel hidden">
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">🏠 Nova Conta Fixa ou Parcelamento</h2>
-            <button type="button" class="btn-secondary" onclick="copyPreviousMonthFixed()">
-              ↺ Repetir fixos do mês anterior
+            <h2 class="card-title">🏠 Nova Conta Fixa ou Gasto Programado</h2>
+            <button type="button" class="btn-secondary" onclick="syncScheduledForMonth()">
+              ⚡ Gerar programações do mês
             </button>
           </div>
           <form onsubmit="addFixedExpense(event)">
             <div class="form-grid">
               <div>
                 <label>Descrição da conta</label>
-                <input type="text" id="fixedDesc" placeholder="Ex: Aluguel, Internet, Seguro..." required />
+                <input type="text" id="fixedDesc" placeholder="Ex: Financiamento da Casa, Internet..." required />
               </div>
               <div>
-                <label>Valor (R$)</label>
-                <input type="number" step="0.01" min="0" id="fixedAmount" placeholder="0,00" required />
+                <label>Valor (digite só números)</label>
+                <div class="money-wrap">
+                  <span class="money-prefix">R$</span>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="fixedAmount" class="money-input" placeholder="0,00" required />
+                </div>
               </div>
               <div>
                 <label>Categoria</label>
@@ -831,16 +864,31 @@
                   <option value="Transporte / Carro">Transporte / Carro</option>
                   <option value="Contas & Internet">Contas &amp; Internet</option>
                   <option value="Casa & Móveis">Casa &amp; Móveis</option>
+                  <option value="Impostos & Longo Prazo">Impostos &amp; Longo Prazo</option>
                   <option value="Assinaturas">Assinaturas</option>
                 </select>
               </div>
               <div>
-                <label>Parcela (opcional)</label>
-                <input type="text" id="fixedInstallment" placeholder="Ex: 3/10 ou Fixo" />
+                <label>Tipo de programação</label>
+                <select id="fixedScheduleType" onchange="toggleScheduleFields()">
+                  <option value="single">Apenas este mês</option>
+                  <option value="monthly_fixed">Fixo todo mês</option>
+                  <option value="installments">Parcelado (ex: 10x / 18x / 21x)</option>
+                  <option value="seasonal">Período específico (ex: Abr–Dez)</option>
+                </select>
+              </div>
+              <div id="installmentCountBox" class="hidden">
+                <label>Total de parcelas (ex: 10)</label>
+                <input type="number" min="2" max="120" id="fixedTotalInstallments" placeholder="Ex: 10" />
+              </div>
+              <div id="seasonalMonthsBox" class="hidden">
+                <label>Meses (1 a 12, ex: 4,5,6,7,8,9,10,11,12)</label>
+                <input type="text" id="fixedMonthsList" placeholder="4,5,6,7,8,9,10,11,12" />
               </div>
               <div>
-                <label>Quem cadastrou</label>
+                <label>Quem / Destino</label>
                 <select id="fixedWho">
+                  <option value="casa">Casa</option>
                   <option value="João">João</option>
                   <option value="Letícia">Letícia</option>
                   <option value="Ambos">Ambos</option>
@@ -853,7 +901,7 @@
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">📋 Contas Fixas do Mês</h2>
+            <h2 class="card-title">📋 Contas Fixas e Programadas do Mês</h2>
           </div>
           <div id="fixedListContainer"></div>
         </div>
@@ -869,11 +917,14 @@
             <div class="form-grid">
               <div>
                 <label>O que foi comprado / gasto?</label>
-                <input type="text" id="dailyDesc" placeholder="Ex: Mercado, Lanche, Gasolina, Shopee..." required />
+                <input type="text" id="dailyDesc" placeholder="Ex: Mercado, Lanche, Gasolina, Compras..." required />
               </div>
               <div>
-                <label>Valor (R$)</label>
-                <input type="number" step="0.01" min="0" id="dailyAmount" placeholder="0,00" required />
+                <label>Valor (digite só números)</label>
+                <div class="money-wrap">
+                  <span class="money-prefix">R$</span>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="dailyAmount" class="money-input" placeholder="0,00" required />
+                </div>
               </div>
               <div>
                 <label>Categoria</label>
@@ -881,7 +932,7 @@
                   <option value="Mercado & Comida">Mercado &amp; Comida</option>
                   <option value="Lanche & Delivery">Lanche &amp; Delivery</option>
                   <option value="Gasolina & Pedágio">Gasolina &amp; Pedágio</option>
-                  <option value="Compras (Shopee/Shein/Lojas)">Compras (Shopee/Shein/Lojas)</option>
+                  <option value="Compras">Compras</option>
                   <option value="Pets (Maya & Dálmata)">Pets (Maya &amp; Dálmata)</option>
                   <option value="Farmácia & Saúde">Farmácia &amp; Saúde</option>
                   <option value="Lazer & Passeios">Lazer &amp; Passeios</option>
@@ -929,8 +980,11 @@
                 <input type="text" id="incomeDesc" placeholder="Ex: Salário, Bolsa/Projeto, Aula, Renda extra..." required />
               </div>
               <div>
-                <label>Valor (R$)</label>
-                <input type="number" step="0.01" min="0" id="incomeAmount" placeholder="0,00" required />
+                <label>Valor (digite só números)</label>
+                <div class="money-wrap">
+                  <span class="money-prefix">R$</span>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="incomeAmount" class="money-input" placeholder="0,00" required />
+                </div>
               </div>
               <div>
                 <label>De quem é o ganho</label>
@@ -993,7 +1047,7 @@
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn-secondary" onclick="exportBackupJson()">⬇️ Baixar Backup JSON</button>
-            <button type="button" class="btn-secondary" onclick="restoreSampleData()">↺ Carregar Dados Iniciais</button>
+            <button type="button" class="btn-secondary" onclick="restoreSampleData()">↺ Carregar Contas Programadas</button>
           </div>
         </div>
       </section>
@@ -1054,7 +1108,7 @@
         <button type="button" class="btn-secondary" onclick="closeInstallModal()">✕</button>
       </div>
       <p style="font-size:13.5px;line-height:1.5;color:var(--text-muted);">
-        Depois de publicar este arquivo <strong>index.html</strong> no seu GitHub Pages, abra o link no celular de vocês dois:
+        Com os arquivos <strong>index.html</strong>, <strong>manifest.json</strong>, <strong>sw.js</strong> e <strong>icon.svg</strong> no GitHub Pages, o navegador reconhece o site como um aplicativo instalável:
       </p>
       <div class="alert-box alert-good">
         <strong>Android (Chrome):</strong> Toque nos <strong>três pontinhos (⋮)</strong> → <strong>Adicionar à tela inicial</strong> → <strong>Instalar</strong>.
@@ -1069,13 +1123,171 @@
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'nosso_lar_financas_v2';
+    const STORAGE_KEY = 'nosso_lar_financas_v3';
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        openInstallModal();
+      }
+    }
 
     function getCurrentMonthStr() {
       const now = new Date();
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       return `${y}-${m}`;
+    }
+
+    function addMonthsToStr(monthStr, offset) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const d = new Date(y, (m - 1) + offset, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function monthDiff(startStr, targetStr) {
+      const [sy, sm] = startStr.split('-').map(Number);
+      const [ty, tm] = targetStr.split('-').map(Number);
+      return (ty - sy) * 12 + (tm - sm);
+    }
+
+    // Programação de gastos fixos e de longo prazo/parcelados
+    function getDefaultSchedules(baseMonth) {
+      return [
+        {
+          id: 'sch_financiamento',
+          desc: 'Financiamento da Casa',
+          amount: 2500.00,
+          category: 'Moradia',
+          who: 'casa',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_condominio',
+          desc: 'Taxa de Condomínio',
+          amount: 80.00,
+          category: 'Moradia',
+          who: 'casa',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_energia',
+          desc: 'Energia Elétrica',
+          amount: 120.00,
+          category: 'Contas & Internet',
+          who: 'casa',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_internet',
+          desc: 'Internet',
+          amount: 100.00,
+          category: 'Contas & Internet',
+          who: 'casa',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_celular',
+          desc: 'Celular',
+          amount: 70.00,
+          category: 'Contas & Internet',
+          who: 'João',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_seguro_carro',
+          desc: 'Seguro do carro',
+          amount: 273.40,
+          category: 'Transporte / Carro',
+          who: 'casa',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_compras_var',
+          desc: 'Compras (estimativa mensal)',
+          amount: 1600.00,
+          category: 'Compras',
+          who: 'casa',
+          type: 'monthly_fixed',
+          startMonth: baseMonth
+        },
+        {
+          id: 'sch_ir_abr_dez',
+          desc: 'Imposto de Renda (Abr–Dez)',
+          amount: 1750.00,
+          category: 'Impostos & Longo Prazo',
+          who: 'João',
+          type: 'seasonal',
+          startMonth: baseMonth,
+          months: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+          noteLabel: '8/8 • Abril a Dezembro'
+        },
+        {
+          id: 'sch_armario',
+          desc: 'Armário da Cozinha',
+          amount: 249.11,
+          category: 'Casa & Móveis',
+          who: 'casa',
+          type: 'installments',
+          startMonth: addMonthsToStr(baseMonth, -7),
+          totalInstallments: 18,
+          initialCompleted: 7
+        },
+        {
+          id: 'sch_placas',
+          desc: 'Placas solares',
+          amount: 780.46,
+          category: 'Casa & Móveis',
+          who: 'casa',
+          type: 'installments',
+          startMonth: addMonthsToStr(baseMonth, -7),
+          totalInstallments: 21,
+          initialCompleted: 7
+        },
+        {
+          id: 'sch_alianca',
+          desc: 'Aliança',
+          amount: 185.70,
+          category: 'Impostos & Longo Prazo',
+          who: 'Ambos',
+          type: 'installments',
+          startMonth: addMonthsToStr(baseMonth, -9),
+          totalInstallments: 10,
+          initialCompleted: 9
+        },
+        {
+          id: 'sch_filtro',
+          desc: 'Filtro de água',
+          amount: 61.07,
+          category: 'Casa & Móveis',
+          who: 'casa',
+          type: 'installments',
+          startMonth: addMonthsToStr(baseMonth, -7),
+          totalInstallments: 10,
+          initialCompleted: 7
+        }
+      ];
     }
 
     function getDefaultData() {
@@ -1090,24 +1302,21 @@
           Joao: '',
           Leticia: ''
         },
-        fixed: [
-          { id: 'f1', month: m, desc: 'Aluguel da Casa', amount: 1300, category: 'Moradia', installment: 'Fixo', who: 'Ambos', paid: true },
-          { id: 'f2', month: m, desc: 'Plano de Saúde', amount: 698.11, category: 'Saúde', installment: 'Fixo', who: 'Ambos', paid: true },
-          { id: 'f3', month: m, desc: 'Seguro do Carro', amount: 296.21, category: 'Transporte / Carro', installment: 'Fixo', who: 'João', paid: false },
-          { id: 'f4', month: m, desc: 'Internet Fibra', amount: 99.90, category: 'Contas & Internet', installment: 'Fixo', who: 'Ambos', paid: true }
-        ],
+        schedules: getDefaultSchedules(m),
+        paidFlags: {},
+        deletedScheduleMonths: {},
+        customFixed: [],
         daily: [
-          { id: 'd1', month: m, desc: 'Supermercado do mês', amount: 420, category: 'Mercado & Comida', method: 'Pix / Débito', who: 'Ambos', date: `${m}-03` },
-          { id: 'd2', month: m, desc: 'Gasolina e pedágio', amount: 260, category: 'Gasolina & Pedágio', method: 'Cartão de Crédito', who: 'João', date: `${m}-05` },
-          { id: 'd3', month: m, desc: 'Lanche e compras rápidas', amount: 145, category: 'Lanche & Delivery', method: 'Pix / Débito', who: 'Letícia', date: `${m}-06` }
+          { id: 'd1', month: m, desc: 'Supermercado do mês', amount: 420.00, category: 'Mercado & Comida', method: 'Pix / Débito', who: 'Ambos' },
+          { id: 'd2', month: m, desc: 'Gasolina e pedágio', amount: 260.00, category: 'Gasolina & Pedágio', method: 'Cartão de Crédito', who: 'João' }
         ],
         incomes: [
-          { id: 'i1', month: m, desc: 'Renda / Salário Principal', amount: 3800, who: 'João', date: `${m}-05` },
-          { id: 'i2', month: m, desc: 'Bolsas / Projetos / Renda', amount: 1640, who: 'Letícia', date: `${m}-05` }
+          { id: 'i1', month: m, desc: 'Renda / Salário Principal', amount: 4800.00, who: 'João' },
+          { id: 'i2', month: m, desc: 'Renda / Bolsas / Projetos', amount: 2400.00, who: 'Letícia' }
         ],
         piggies: [
-          { id: 'p1', name: 'Caixinha Nós', saved: 792.51, goal: 3000 },
-          { id: 'p2', name: 'Reserva de Emergência', saved: 1350, goal: 6000 }
+          { id: 'p1', name: 'Caixinha Nós', saved: 792.51, goal: 3000.00 },
+          { id: 'p2', name: 'Reserva de Emergência', saved: 1350.00, goal: 6000.00 }
         ]
       };
     }
@@ -1121,7 +1330,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultData();
         const parsed = JSON.parse(raw);
-        return { ...getDefaultData(), ...parsed, photos: { ...getDefaultData().photos, ...(parsed.photos || {}) } };
+        return {
+          ...getDefaultData(),
+          ...parsed,
+          photos: { ...getDefaultData().photos, ...(parsed.photos || {}) }
+        };
       } catch (e) {
         return getDefaultData();
       }
@@ -1141,6 +1354,124 @@
 
     function formatBRL(val) {
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatNumberPT(val) {
+      return Number(val || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Formatação automática enquanto digita: apenas dígitos -> centavos reais (ex: 12000 -> 120,00; 250000 -> 2.500,00)
+    function attachMoneyMasks() {
+      document.querySelectorAll('.money-input').forEach((input) => {
+        if (input.dataset.masked) return;
+        input.dataset.masked = '1';
+
+        const applyMask = () => {
+          const digits = String(input.value || '').replace(/\D/g, '');
+          if (!digits || Number(digits) === 0) {
+            input.value = '';
+            return;
+          }
+          const cents = Number(digits) / 100;
+          input.value = formatNumberPT(cents);
+        };
+
+        input.addEventListener('input', applyMask);
+        input.addEventListener('change', applyMask);
+        input.addEventListener('blur', applyMask);
+      });
+    }
+
+    function readMoneyInput(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return 0;
+      const digits = String(el.value || '').replace(/\D/g, '');
+      if (!digits) return 0;
+      return Number(digits) / 100;
+    }
+
+    function toggleScheduleFields() {
+      const type = document.getElementById('fixedScheduleType').value;
+      document.getElementById('installmentCountBox').classList.toggle('hidden', type !== 'installments');
+      document.getElementById('seasonalMonthsBox').classList.toggle('hidden', type !== 'seasonal');
+    }
+
+    function getFixedItemsForMonth(targetMonth) {
+      const items = [];
+      const [ty, tm] = targetMonth.split('-').map(Number);
+
+      (state.schedules || []).forEach((sch) => {
+        const delKey = `${sch.id}__${targetMonth}`;
+        if (state.deletedScheduleMonths && state.deletedScheduleMonths[delKey]) return;
+
+        if (sch.type === 'monthly_fixed') {
+          const flagKey = `${sch.id}__${targetMonth}`;
+          items.push({
+            id: flagKey,
+            scheduleId: sch.id,
+            isScheduled: true,
+            month: targetMonth,
+            desc: sch.desc,
+            amount: Number(sch.amount || 0),
+            category: sch.category,
+            installment: 'Fixo',
+            who: sch.who || 'casa',
+            paid: Boolean(state.paidFlags && state.paidFlags[flagKey])
+          });
+        } else if (sch.type === 'seasonal') {
+          const allowedMonths = Array.isArray(sch.months) ? sch.months : [4, 5, 6, 7, 8, 9, 10, 11, 12];
+          if (allowedMonths.includes(tm)) {
+            const flagKey = `${sch.id}__${targetMonth}`;
+            items.push({
+              id: flagKey,
+              scheduleId: sch.id,
+              isScheduled: true,
+              month: targetMonth,
+              desc: sch.desc,
+              amount: Number(sch.amount || 0),
+              category: sch.category,
+              installment: sch.noteLabel || 'Programado',
+              who: sch.who || 'casa',
+              paid: Boolean(state.paidFlags && state.paidFlags[flagKey])
+            });
+          }
+        } else if (sch.type === 'installments') {
+          const diff = monthDiff(sch.startMonth || targetMonth, targetMonth);
+          const currentParc = (sch.initialCompleted || 0) + diff + 1;
+          const totalParc = Number(sch.totalInstallments || 12);
+          if (currentParc >= 1 && currentParc <= totalParc) {
+            const flagKey = `${sch.id}__${targetMonth}`;
+            items.push({
+              id: flagKey,
+              scheduleId: sch.id,
+              isScheduled: true,
+              month: targetMonth,
+              desc: sch.desc,
+              amount: Number(sch.amount || 0),
+              category: sch.category,
+              installment: `${currentParc}/${totalParc}`,
+              who: sch.who || 'casa',
+              paid: Boolean(state.paidFlags && state.paidFlags[flagKey])
+            });
+          }
+        }
+      });
+
+      (state.customFixed || [])
+        .filter((x) => x.month === targetMonth)
+        .forEach((item) => {
+          items.push({ ...item, isScheduled: false });
+        });
+
+      return items;
+    }
+
+    function syncScheduledForMonth() {
+      renderAll();
+      showToast('Programações de fixos, parcelas e períodos atualizadas!');
     }
 
     function selectPartner(name) {
@@ -1172,9 +1503,9 @@
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.tab-panel').forEach((sec) => sec.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
     }
@@ -1332,69 +1663,103 @@
       e.preventDefault();
       const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
       const desc = document.getElementById('fixedDesc').value.trim();
-      const amount = parseFloat(document.getElementById('fixedAmount').value);
+      const amount = readMoneyInput('fixedAmount');
       const category = document.getElementById('fixedCategory').value;
-      const installment = document.getElementById('fixedInstallment').value.trim() || 'Fixo';
+      const scheduleType = document.getElementById('fixedScheduleType').value;
       const who = document.getElementById('fixedWho').value;
-      if (!desc || isNaN(amount)) return;
+      if (!desc || !amount || amount <= 0) return;
 
-      state.fixed.unshift({
-        id: 'f_' + Date.now(),
-        month,
-        desc,
-        amount,
-        category,
-        installment,
-        who,
-        paid: false
-      });
-      saveState();
-      e.target.reset();
-      renderAll();
-      showToast('Conta fixa adicionada!');
-    }
-
-    function toggleFixedPaid(id) {
-      const item = state.fixed.find(x => x.id === id);
-      if (item) {
-        item.paid = !item.paid;
-        saveState();
-        renderAll();
-      }
-    }
-
-    function copyPreviousMonthFixed() {
-      const currentMonth = document.getElementById('monthPicker').value || getCurrentMonthStr();
-      const [y, m] = currentMonth.split('-').map(Number);
-      const prevDate = new Date(y, m - 2, 1);
-      const prevStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-      const prevItems = state.fixed.filter(x => x.month === prevStr);
-      if (!prevItems.length) {
-        showToast('Nenhuma conta fixa encontrada no mês anterior.');
-        return;
-      }
-      prevItems.forEach((item, idx) => {
-        state.fixed.unshift({
-          ...item,
-          id: `f_${Date.now()}_${idx}`,
-          month: currentMonth,
+      if (scheduleType === 'monthly_fixed') {
+        state.schedules.push({
+          id: 'sch_' + Date.now(),
+          desc,
+          amount,
+          category,
+          who,
+          type: 'monthly_fixed',
+          startMonth: month
+        });
+      } else if (scheduleType === 'installments') {
+        const totalParc = Math.max(2, parseInt(document.getElementById('fixedTotalInstallments').value || '10', 10));
+        state.schedules.push({
+          id: 'sch_' + Date.now(),
+          desc,
+          amount,
+          category,
+          who,
+          type: 'installments',
+          startMonth: month,
+          totalInstallments: totalParc,
+          initialCompleted: 0
+        });
+      } else if (scheduleType === 'seasonal') {
+        const rawMonths = document.getElementById('fixedMonthsList').value || '4,5,6,7,8,9,10,11,12';
+        const parsedMonths = rawMonths
+          .split(',')
+          .map((n) => parseInt(n.trim(), 10))
+          .filter((n) => n >= 1 && n <= 12);
+        state.schedules.push({
+          id: 'sch_' + Date.now(),
+          desc,
+          amount,
+          category,
+          who,
+          type: 'seasonal',
+          startMonth: month,
+          months: parsedMonths.length ? parsedMonths : [4, 5, 6, 7, 8, 9, 10, 11, 12],
+          noteLabel: 'Programado'
+        });
+      } else {
+        state.customFixed.unshift({
+          id: 'cf_' + Date.now(),
+          month,
+          desc,
+          amount,
+          category,
+          installment: 'Avulso',
+          who,
           paid: false
         });
-      });
+      }
+
+      saveState();
+      e.target.reset();
+      toggleScheduleFields();
+      renderAll();
+      showToast('Conta cadastrada e programada!');
+    }
+
+    function toggleFixedPaid(id, isScheduled) {
+      if (isScheduled) {
+        state.paidFlags[id] = !state.paidFlags[id];
+      } else {
+        const item = state.customFixed.find((x) => x.id === id);
+        if (item) item.paid = !item.paid;
+      }
       saveState();
       renderAll();
-      showToast(`${prevItems.length} conta(s) repetida(s) para ${currentMonth}!`);
+    }
+
+    function deleteFixedItem(id, scheduleId, month, isScheduled) {
+      if (isScheduled && scheduleId) {
+        state.deletedScheduleMonths[`${scheduleId}__${month}`] = true;
+      } else {
+        state.customFixed = state.customFixed.filter((x) => x.id !== id);
+      }
+      saveState();
+      renderAll();
+      showToast('Item removido deste mês.');
     }
 
     function addDailyExpense(e) {
       e.preventDefault();
       const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
       const desc = document.getElementById('dailyDesc').value.trim();
-      const amount = parseFloat(document.getElementById('dailyAmount').value);
+      const amount = readMoneyInput('dailyAmount');
       const category = document.getElementById('dailyCategory').value;
       const method = document.getElementById('dailyMethod').value;
       const who = document.getElementById('dailyWho').value;
-      if (!desc || isNaN(amount)) return;
+      if (!desc || !amount || amount <= 0) return;
 
       state.daily.unshift({
         id: 'd_' + Date.now(),
@@ -1403,8 +1768,7 @@
         amount,
         category,
         method,
-        who,
-        date: `${month}-08`
+        who
       });
       saveState();
       e.target.reset();
@@ -1416,17 +1780,16 @@
       e.preventDefault();
       const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
       const desc = document.getElementById('incomeDesc').value.trim();
-      const amount = parseFloat(document.getElementById('incomeAmount').value);
+      const amount = readMoneyInput('incomeAmount');
       const who = document.getElementById('incomeWho').value;
-      if (!desc || isNaN(amount)) return;
+      if (!desc || !amount || amount <= 0) return;
 
       state.incomes.unshift({
         id: 'i_' + Date.now(),
         month,
         desc,
         amount,
-        who,
-        date: `${month}-05`
+        who
       });
       saveState();
       e.target.reset();
@@ -1435,18 +1798,24 @@
     }
 
     function deleteEntry(listName, id) {
-      state[listName] = state[listName].filter(item => item.id !== id);
+      state[listName] = state[listName].filter((item) => item.id !== id);
       saveState();
       renderAll();
       showToast('Item removido.');
     }
 
     function addPiggyDeposit(id) {
-      const valStr = prompt('Quanto vocês querem guardar nessa caixinha (R$)?');
+      const valStr = prompt('Quanto vocês querem guardar nessa caixinha? Digite só números (ex: 15000 vira R$ 150,00) ou use vírgula:');
       if (!valStr) return;
-      const val = parseFloat(valStr.replace(',', '.'));
+      let val = 0;
+      if (valStr.includes(',')) {
+        val = parseFloat(valStr.replace(/\./g, '').replace(',', '.'));
+      } else {
+        const digits = valStr.replace(/\D/g, '');
+        val = Number(digits) / 100;
+      }
       if (isNaN(val) || val <= 0) return;
-      const piggy = state.piggies.find(p => p.id === id);
+      const piggy = state.piggies.find((p) => p.id === id);
       if (piggy) {
         piggy.saved = Number(piggy.saved || 0) + val;
         saveState();
@@ -1467,20 +1836,23 @@
     }
 
     function restoreSampleData() {
-      if (!confirm('Deseja restaurar os dados iniciais de exemplo?')) return;
-      state = getDefaultData();
+      if (!confirm('Deseja carregar as contas fixas e parcelas programadas padrão?')) return;
+      const base = getDefaultData();
+      state.schedules = base.schedules;
+      state.paidFlags = {};
+      state.deletedScheduleMonths = {};
       saveState();
       renderAll();
-      showToast('Dados iniciais carregados.');
+      showToast('Contas e parcelas programadas carregadas!');
     }
 
     function renderAll() {
       renderPhotosAndTitles();
       const month = document.getElementById('monthPicker').value || getCurrentMonthStr();
 
-      const monthFixed = state.fixed.filter(x => x.month === month);
-      const monthDaily = state.daily.filter(x => x.month === month);
-      const monthIncomes = state.incomes.filter(x => x.month === month);
+      const monthFixed = getFixedItemsForMonth(month);
+      const monthDaily = state.daily.filter((x) => x.month === month);
+      const monthIncomes = state.incomes.filter((x) => x.month === month);
 
       const totalFixed = monthFixed.reduce((acc, x) => acc + Number(x.amount || 0), 0);
       const totalDaily = monthDaily.reduce((acc, x) => acc + Number(x.amount || 0), 0);
@@ -1494,39 +1866,37 @@
       document.getElementById('kpiBalance').style.color = balance >= 0 ? 'var(--success)' : 'var(--danger)';
       document.getElementById('bannerBalanceBadge').textContent = `Saldo do mês: ${formatBRL(balance)}`;
 
-      // Lista de contas fixas
       const fixedBox = document.getElementById('fixedListContainer');
       if (!monthFixed.length) {
-        fixedBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhuma conta fixa cadastrada neste mês.</p>`;
+        fixedBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhuma conta fixa ou programada para este mês.</p>`;
       } else {
-        fixedBox.innerHTML = monthFixed.map(item => `
+        fixedBox.innerHTML = monthFixed.map((item) => `
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${item.desc}</div>
               <div class="item-meta">
                 <span class="tag">${item.category}</span>
-                <span class="tag">${item.installment}</span>
-                <span>Por: ${item.who}</span>
+                <span class="tag program">${item.installment}</span>
+                <span>${item.who}</span>
                 <span class="tag ${item.paid ? 'paid' : 'pending'}">${item.paid ? 'Pago' : 'Pendente'}</span>
               </div>
             </div>
             <div class="item-right">
               <span class="amount expense">${formatBRL(item.amount)}</span>
-              <button type="button" class="btn-secondary" onclick="toggleFixedPaid('${item.id}')">
+              <button type="button" class="btn-secondary" onclick="toggleFixedPaid('${item.id}', ${item.isScheduled ? 'true' : 'false'})">
                 ${item.paid ? 'Desmarcar' : 'Marcar Pago'}
               </button>
-              <button type="button" class="btn-danger" onclick="deleteEntry('fixed', '${item.id}')">Excluir</button>
+              <button type="button" class="btn-danger" onclick="deleteFixedItem('${item.id}', '${item.scheduleId || ''}', '${month}', ${item.isScheduled ? 'true' : 'false'})">Excluir</button>
             </div>
           </div>
         `).join('');
       }
 
-      // Lista do dia a dia
       const dailyBox = document.getElementById('dailyListContainer');
       if (!monthDaily.length) {
         dailyBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum gasto do dia a dia neste mês.</p>`;
       } else {
-        dailyBox.innerHTML = monthDaily.map(item => `
+        dailyBox.innerHTML = monthDaily.map((item) => `
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${item.desc}</div>
@@ -1544,12 +1914,11 @@
         `).join('');
       }
 
-      // Lista de ganhos
       const incBox = document.getElementById('incomeListContainer');
       if (!monthIncomes.length) {
         incBox.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum ganho registrado neste mês.</p>`;
       } else {
-        incBox.innerHTML = monthIncomes.map(item => `
+        incBox.innerHTML = monthIncomes.map((item) => `
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${item.desc}</div>
@@ -1565,9 +1934,8 @@
         `).join('');
       }
 
-      // Caixinhas
       const pigBox = document.getElementById('piggyBanksContainer');
-      pigBox.innerHTML = state.piggies.map(p => {
+      pigBox.innerHTML = state.piggies.map((p) => {
         const pct = Math.min(100, Math.round(((p.saved || 0) / (p.goal || 1)) * 100));
         return `
           <div class="cat-bar-row">
@@ -1582,9 +1950,8 @@
         `;
       }).join('');
 
-      // Categorias e Raio-X
       const catTotals = {};
-      [...monthFixed, ...monthDaily].forEach(item => {
+      [...monthFixed, ...monthDaily].forEach((item) => {
         catTotals[item.category] = (catTotals[item.category] || 0) + Number(item.amount || 0);
       });
       const totalAllExpenses = totalFixed + totalDaily;
@@ -1610,33 +1977,33 @@
         }).join('');
       }
 
-      // Insights: o que saiu do padrão e onde economizar
       const insightsBox = document.getElementById('insightsContainer');
       const alerts = [];
 
       const snackTotal = monthDaily
-        .filter(x => x.category.includes('Lanche') || x.category.includes('Compras'))
+        .filter((x) => x.category.includes('Lanche') || x.category.includes('Compras'))
         .reduce((acc, x) => acc + Number(x.amount || 0), 0);
 
       if (snackTotal > 200) {
         const potentialSaving = snackTotal * 0.25;
-        alerts.push(`<div class="alert-box alert-warn"><strong>Onde economizar:</strong> Lanches e compras avulsas somam <strong>${formatBRL(snackTotal)}</strong>. Reduzindo 25% já sobram <strong>${formatBRL(potentialSaving)}/mês</strong> (${formatBRL(potentialSaving * 12)}/ano) para a Caixinha Nós.</div>`);
+        alerts.push(`<div class="alert-box alert-warn"><strong>Onde economizar:</strong> Lanches e compras avulsas no dia a dia somam <strong>${formatBRL(snackTotal)}</strong>. Reduzindo 25% já sobram <strong>${formatBRL(potentialSaving)}/mês</strong> (${formatBRL(potentialSaving * 12)}/ano) para a Caixinha Nós.</div>`);
       }
 
       if (sortedCats.length > 0) {
         const [topCat, topVal] = sortedCats[0];
-        alerts.push(`<div class="alert-box alert-warn"><strong>Maior peso no mês:</strong> A categoria <strong>${topCat}</strong> concentra <strong>${formatBRL(topVal)}</strong> do orçamento. Vale revisar valores recorrentes ou compras parceladas desse grupo.</div>`);
+        alerts.push(`<div class="alert-box alert-warn"><strong>Maior peso no mês:</strong> A categoria <strong>${topCat}</strong> concentra <strong>${formatBRL(topVal)}</strong> do orçamento.</div>`);
       }
 
       if (balance >= 0) {
-        alerts.push(`<div class="alert-box alert-good"><strong>Ritmo positivo:</strong> Vocês têm <strong>${formatBRL(balance)}</strong> de saldo livre no mês. Uma boa parte pode ir direto para a Reserva de Emergência ou Caixinha Nós.</div>`);
+        alerts.push(`<div class="alert-box alert-good"><strong>Ritmo positivo:</strong> Vocês têm <strong>${formatBRL(balance)}</strong> de saldo livre no mês.</div>`);
       } else {
-        alerts.push(`<div class="alert-box alert-warn"><strong>Atenção ao saldo:</strong> Os gastos passaram os ganhos em <strong>${formatBRL(Math.abs(balance))}</strong> neste mês. Priorize itens essenciais e segure compras extras no cartão.</div>`);
+        alerts.push(`<div class="alert-box alert-warn"><strong>Atenção ao saldo:</strong> Os gastos passaram os ganhos em <strong>${formatBRL(Math.abs(balance))}</strong> neste mês.</div>`);
       }
 
       insightsBox.innerHTML = alerts.join('');
     }
 
+    attachMoneyMasks();
     renderPhotosAndTitles();
   </script>
 </body>

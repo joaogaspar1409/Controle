@@ -1,0 +1,19 @@
+{
+  "name": "Nosso Lar • Finanças de João & Letícia",
+  "short_name": "Nosso Lar",
+  "description": "Controle financeiro privado da casa, contas fixas, parcelas programadas, dia a dia e ganhos de João & Letícia.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b3d39",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
